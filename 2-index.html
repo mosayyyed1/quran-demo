@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مناجاتك — تجربة محتوى Quran Foundation</title>
+<style>
+@font-face{
+  font-family:'QFUthmanicHafs';
+  src:url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2');
+  font-display:swap;
+}
+:root{
+  --ink:#1b1a17; --muted:#6d675c; --faint:#918b7e;
+  --bg:#f7f5ef; --card:#fffefb; --line:#e4dfd3;
+  --accent:#0f6b5c; --accent-2:#0b4f44; --accent-soft:#e8f1ee;
+  --gold:#a9822c; --warn:#8a4b00; --warn-soft:#fdf1dd;
+  --err:#a01f2e; --err-soft:#fbe9eb; --ok:#1f6f3f; --ok-soft:#e9f4ec;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+  line-height:1.65;font-size:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:26px 18px 132px}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(15,107,92,.3)}
+a:hover{border-bottom-color:var(--accent)}
+code,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;direction:ltr;unicode-bidi:embed}
+h1,h2,h3{margin:0;font-weight:650;line-height:1.35}
+p{margin:0}
+
+/* header */
+header.app{display:flex;align-items:flex-start;gap:16px;padding:6px 2px 20px;flex-wrap:wrap}
+.logo{flex:0 0 auto;background:var(--accent);color:#fff;border-radius:12px;padding:9px 15px;
+  font-size:19px;font-weight:700;letter-spacing:.2px;box-shadow:0 2px 0 rgba(11,79,68,.25)}
+.head-txt{flex:1 1 320px;min-width:240px}
+.head-txt h1{font-size:24px;letter-spacing:-.2px}
+.head-txt p{color:var(--muted);font-size:14.5px;margin-top:4px}
+.conn-badge{flex:0 0 auto;align-self:center;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;
+  background:#efece2;color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.conn-badge.live{background:var(--ok-soft);color:var(--ok);border-color:#c9e2d1}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:18px;
+  box-shadow:0 1px 2px rgba(27,26,23,.04)}
+.card-head{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.card-head h2{font-size:16px}
+.card-head .spacer{flex:1}
+.card-body{padding:16px 18px}
+.hidden{display:none !important}
+
+/* controls */
+label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=password],select{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;
+  font-family:inherit;font-size:14.5px;color:var(--ink)}
+input[type=text]:focus,input[type=password]:focus,select:focus{outline:2px solid rgba(15,107,92,.28);border-color:var(--accent)}
+select{cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 49%,var(--muted) 50%),linear-gradient(-45deg,transparent 49%,var(--muted) 50%);
+  background-position:calc(0% + 14px) 50%,calc(0% + 19px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-left:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.field{margin-bottom:12px}
+.hint{font-size:12.5px;color:var(--faint);margin-top:5px;line-height:1.55}
+
+/* segmented */
+.seg{display:flex;gap:6px;background:#f1eee5;border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:16px;flex-wrap:wrap}
+.seg-btn{flex:1 1 auto;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:13.5px;
+  font-weight:600;padding:9px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.seg-btn.active{background:var(--card);color:var(--accent-2);box-shadow:0 1px 2px rgba(27,26,23,.1)}
+.seg-btn:hover:not(.active){color:var(--ink)}
+
+/* buttons */
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;font-family:inherit;font-size:14px;
+  font-weight:600;padding:10px 18px;border-radius:10px;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn.ghost{background:transparent;color:var(--accent-2);border-color:var(--line)}
+.btn.ghost:hover{background:var(--accent-soft);border-color:#cfe1db}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+
+/* status */
+.status{margin-top:14px;font-size:13.5px;border-radius:10px;padding:11px 14px;border:1px solid transparent;display:none}
+.status.show{display:block}
+.status.ok{background:var(--ok-soft);border-color:#c9e2d1;color:var(--ok)}
+.status.err{background:var(--err-soft);border-color:#f0cdd2;color:var(--err)}
+.status.info{background:var(--accent-soft);border-color:#cfe1db;color:var(--accent-2)}
+.status b{font-weight:700}
+.status .detail{margin-top:6px;font-size:12.5px;color:var(--muted);word-break:break-word;line-height:1.5}
+
+/* reader toolbar */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.toolbar .field{margin-bottom:0;flex:0 1 320px;min-width:0}
+.toolbar .field.narrow{flex:0 1 280px;min-width:0}
+#transSel{direction:ltr;text-align:left;padding-left:12px;padding-right:34px;background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%}
+
+/* meta chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.chip{font-size:12.5px;background:#f2efe6;border:1px solid var(--line);color:var(--muted);
+  padding:4px 11px;border-radius:999px;white-space:nowrap}
+.chip b{color:var(--ink);font-weight:650}
+.surah-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:2px}
+.surah-title h2{font-size:22px}
+.surah-title .sub{font-size:13px;color:var(--faint)}
+
+/* ayah list */
+.ayahs{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.ayah{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;
+  display:grid;grid-template-columns:1fr auto;gap:6px 14px;position:relative;transition:border-color .15s,box-shadow .15s}
+.ayah:hover{border-color:#d3ccbc}
+.ayah.playing{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,107,92,.1);background:#fff}
+.ayah .text{grid-column:1;font-family:'QFUthmanicHafs','Traditional Arabic','Amiri','Scheherazade New',serif;
+  font-size:28px;line-height:2.1;text-align:justify;word-spacing:.04em;color:#141310}
+.ayah .side{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
+.num{min-width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent-2);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
+  border:1px solid #cfe1db;font-variant-numeric:tabular-nums}
+.play{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:12px;padding:0}
+.play:hover{background:var(--accent-soft);border-color:#cfe1db}
+.play svg{width:13px;height:13px;fill:currentColor}
+.ayah .tr{grid-column:1 / -1;font-size:14.5px;color:#4a453c;line-height:1.75;padding-top:10px;
+  border-top:1px dashed var(--line);direction:ltr;text-align:left;font-family:"Segoe UI",system-ui,sans-serif}
+.ayah .tr .trname{display:block;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.ayah .tr sup{font-size:.7em;color:var(--gold)}
+.ayah .vmeta{grid-column:1 / -1;font-size:11.5px;color:var(--faint);display:flex;gap:12px;flex-wrap:wrap}
+.basmala{text-align:center;font-family:'QFUthmanicHafs','Traditional Arabic','Amiri',serif;font-size:26px;
+  color:var(--accent-2);padding:10px 0 2px}
+.empty{color:var(--muted);font-size:14.5px;padding:26px 4px;text-align:center}
+
+/* player bar */
+.player{position:fixed;inset-inline:0;bottom:0;background:rgba(255,254,251,.97);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);z-index:20}
+.player-inner{max-width:1000px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--accent);background:var(--accent);color:#fff;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}
+.pbtn:hover{background:var(--accent-2)}
+.pbtn.ghost{background:#fff;color:var(--accent-2);border-color:var(--line)}
+.pbtn.ghost:hover{background:var(--accent-soft)}
+.pbtn svg{width:16px;height:16px;fill:currentColor}
+.pbtn:disabled{opacity:.4;cursor:not-allowed}
+.player .now{font-size:13px;color:var(--muted);min-width:130px}
+.player .now b{color:var(--ink)}
+.player .spacer{flex:1}
+
+/* prose sections */
+.prose{font-size:14.5px;color:#37332c;overflow-wrap:anywhere}
+.prose h3{font-size:15px;margin:16px 0 6px}
+.prose h3:first-child{margin-top:0}
+.prose ol,.prose ul{margin:6px 0;padding-inline-start:22px}
+.prose li{margin-bottom:7px}
+.prose .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;
+  background:var(--accent-soft);color:var(--accent-2);margin-inline-end:6px}
+.prose table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;table-layout:fixed}
+.prose th,.prose td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.prose th{font-size:12px;color:var(--muted);font-weight:600;background:#f7f4ec}
+.prose td.ltr{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+.note{background:var(--warn-soft);border:1px solid #f0dcb8;color:var(--warn);border-radius:10px;
+  padding:11px 14px;font-size:13px;margin-top:12px}
+.note.plain{background:#f4f2ea;border-color:var(--line);color:var(--muted)}
+.prose pre,#connLine pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;margin:8px 0}
+footer.foot{padding:6px 4px 0;font-size:12px;color:var(--faint);text-align:center;line-height:1.7}
+@media(max-width:560px){
+  .wrap{padding:18px 13px 140px}
+  .ayah .text{font-size:24px;line-height:2}
+  .head-txt h1{font-size:20px}
+  .player .now{min-width:0;flex:1 1 100%;order:5}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app">
+    <div class="logo">مناجاتك</div>
+    <div class="head-txt">
+      <h1>تجربة محتوى Quran Foundation</h1>
+      <p>اقرأ السورة بالرسم العثماني، بدّل الترجمة، واستمع للآية أو للسورة كاملة — بمفاتيحك أنت، من متصفحك مباشرة.</p>
+    </div>
+    <div class="conn-badge" id="connBadge">وضع العيّنة المحلية</div>
+  </header>
+
+  <section class="card" id="connCard">
+    <div class="card-head">
+      <h2>الاتصال بالخدمة</h2>
+      <span class="spacer"></span>
+      <span class="hint" id="connEnvNote" style="margin:0"></span>
+    </div>
+    <div class="card-body">
+      <div id="connLine" class="prose" style="font-size:14px;line-height:1.75"></div>
+      <div class="field hidden" id="rowEnv" style="margin-top:16px;max-width:440px">
+        <label class="f" for="env">البيئة</label>
+        <select id="env"></select>
+      </div>
+      <details id="adv" style="margin-top:18px;border-top:1px dashed var(--line);padding-top:14px">
+        <summary style="cursor:pointer;font-size:13.5px;font-weight:600;color:var(--muted)">
+          خيار متقدم: مفتاح وصول مؤقت فقط (بلا Secret، بلا مساعد)
+        </summary>
+        <div style="margin-top:14px">
+          <div class="grid2">
+            <div class="field">
+              <label class="f" for="clientIdToken">Client ID</label>
+              <input type="text" id="clientIdToken" dir="ltr" placeholder="client_id" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label class="f" for="accessToken">Access token</label>
+              <input type="password" id="accessToken" dir="ltr" placeholder="eyJhbGciOi..." autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:2px">
+            <button class="btn small" id="btnDirect" type="button">استخدم هذا المفتاح</button>
+            <button class="btn ghost small" id="btnDirectClear" type="button">إلغاء</button>
+          </div>
+          <p class="hint">
+            هذا المفتاح مؤقت (٣٦٠٠ ثانية) وليس الـ client_secret. الصفحة ترسله مباشرة إلى
+            <code>apis.quran.foundation</code> في ترويستَي <code>x-auth-token</code> و<code>x-client-id</code>،
+            وتبقى نسخته في ذاكرة المتصفح فقط. الـ Secret نفسه لا مكان له في صفحة ويب.
+          </p>
+        </div>
+      </details>
+      <div class="status" id="connStatus"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-body">
+      <div class="toolbar">
+        <div class="field">
+          <label class="f" for="surahSel">السورة</label>
+          <select id="surahSel"></select>
+        </div>
+        <div class="field narrow">
+          <label class="f" for="transSel">الترجمة</label>
+          <select id="transSel"></select>
+        </div>
+      </div>
+      <div id="readerHead"></div>
+      <div id="readerMsg"></div>
+      <div class="ayahs" id="ayahList"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>كيف تحصل على المفتاح؟</h2></div>
+    <div class="card-body prose" id="howto"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>ما تحقّقت منه تقنيًا</h2></div>
+    <div class="card-body prose" id="techNotes"></div>
+  </section>
+
+  <footer class="foot">
+    نص القرآن والترجمات والتسجيلات من محتوى Quran Foundation / Quran.com.
+    الترجمة الإنجليزية للعرض من Saheeh International و M.A.S. Abdel Haleem.
+  </footer>
+</div>
+
+<div class="player">
+  <div class="player-inner">
+    <button class="pbtn" id="btnPlayPause" type="button" title="تشغيل / إيقاف" aria-label="تشغيل أو إيقاف">
+      <svg viewBox="0 0 24 24" id="icoPlay"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <button class="pbtn ghost" id="btnPlaySurah" type="button" title="تشغيل السورة كاملة" aria-label="تشغيل السورة كاملة">
+      <svg viewBox="0 0 24 24"><path d="M4 6h12v2H4zm0 5h12v2H4zm0 5h8v2H4z"/><path d="M18 8v8l5-4z"/></svg>
+    </button>
+    <div class="now" id="nowPlaying">لا شيء قيد التشغيل</div>
+    <span class="spacer"></span>
+    <div class="now" id="reciterLabel"></div>
+  </div>
+</div>
+<audio id="audioEl" preload="none"></audio>
+
+<script>
+var SAMPLE={"chapters":[{"id":1,"name_arabic":"الفاتحة","name_simple":"Al-Fatihah","verses_count":7,"revelation_place":"makkah","pages":[1,1]},{"id":2,"name_arabic":"البقرة","name_simple":"Al-Baqarah","verses_count":286,"revelation_place":"madinah","pages":[2,49]},{"id":3,"name_arabic":"آل عمران","name_simple":"Ali 'Imran","verses_count":200,"revelation_place":"madinah","pages":[50,76]},{"id":4,"name_arabic":"النساء","name_simple":"An-Nisa","verses_count":176,"revelation_place":"madinah","pages":[77,106]},{"id":5,"name_arabic":"المائدة","name_simple":"Al-Ma'idah","verses_count":120,"revelation_place":"madinah","pages":[106,127]},{"id":6,"name_arabic":"الأنعام","name_simple":"Al-An'am","verses_count":165,"revelation_place":"makkah","pages":[128,150]},{"id":7,"name_arabic":"الأعراف","name_simple":"Al-A'raf","verses_count":206,"revelation_place":"makkah","pages":[151,176]},{"id":8,"name_arabic":"الأنفال","name_simple":"Al-Anfal","verses_count":75,"revelation_place":"madinah","pages":[177,186]},{"id":9,"name_arabic":"التوبة","name_simple":"At-Tawbah","verses_count":129,"revelation_place":"madinah","pages":[187,207]},{"id":10,"name_arabic":"يونس","name_simple":"Yunus","verses_count":109,"revelation_place":"makkah","pages":[208,221]},{"id":11,"name_arabic":"هود","name_simple":"Hud","verses_count":123,"revelation_place":"makkah","pages":[221,235]},{"id":12,"name_arabic":"يوسف","name_simple":"Yusuf","verses_count":111,"revelation_place":"makkah","pages":[235,248]},{"id":13,"name_arabic":"الرعد","name_simple":"Ar-Ra'd","verses_count":43,"revelation_place":"madinah","pages":[249,255]},{"id":14,"name_arabic":"ابراهيم","name_simple":"Ibrahim","verses_count":52,"revelation_place":"makkah","pages":[255,261]},{"id":15,"name_arabic":"الحجر","name_simple":"Al-Hijr","verses_count":99,"revelation_place":"makkah","pages":[262,267]},{"id":16,"name_arabic":"النحل","name_simple":"An-Nahl","verses_count":128,"revelation_place":"makkah","pages":[267,281]},{"id":17,"name_arabic":"الإسراء","name_simple":"Al-Isra","verses_count":111,"revelation_place":"makkah","pages":[282,293]},{"id":18,"name_arabic":"الكهف","name_simple":"Al-Kahf","verses_count":110,"revelation_place":"makkah","pages":[293,304]},{"id":19,"name_arabic":"مريم","name_simple":"Maryam","verses_count":98,"revelation_place":"makkah","pages":[305,312]},{"id":20,"name_arabic":"طه","name_simple":"Taha","verses_count":135,"revelation_place":"makkah","pages":[312,321]},{"id":21,"name_arabic":"الأنبياء","name_simple":"Al-Anbya","verses_count":112,"revelation_place":"makkah","pages":[322,331]},{"id":22,"name_arabic":"الحج","name_simple":"Al-Hajj","verses_count":78,"revelation_place":"madinah","pages":[332,341]},{"id":23,"name_arabic":"المؤمنون","name_simple":"Al-Mu'minun","verses_count":118,"revelation_place":"makkah","pages":[342,349]},{"id":24,"name_arabic":"النور","name_simple":"An-Nur","verses_count":64,"revelation_place":"madinah","pages":[350,359]},{"id":25,"name_arabic":"الفرقان","name_simple":"Al-Furqan","verses_count":77,"revelation_place":"makkah","pages":[359,366]},{"id":26,"name_arabic":"الشعراء","name_simple":"Ash-Shu'ara","verses_count":227,"revelation_place":"makkah","pages":[367,376]},{"id":27,"name_arabic":"النمل","name_simple":"An-Naml","verses_count":93,"revelation_place":"makkah","pages":[377,385]},{"id":28,"name_arabic":"القصص","name_simple":"Al-Qasas","verses_count":88,"revelation_place":"makkah","pages":[385,396]},{"id":29,"name_arabic":"العنكبوت","name_simple":"Al-'Ankabut","verses_count":69,"revelation_place":"makkah","pages":[396,404]},{"id":30,"name_arabic":"الروم","name_simple":"Ar-Rum","verses_count":60,"revelation_place":"makkah","pages":[404,410]},{"id":31,"name_arabic":"لقمان","name_simple":"Luqman","verses_count":34,"revelation_place":"makkah","pages":[411,414]},{"id":32,"name_arabic":"السجدة","name_simple":"As-Sajdah","verses_count":30,"revelation_place":"makkah","pages":[415,417]},{"id":33,"name_arabic":"الأحزاب","name_simple":"Al-Ahzab","verses_count":73,"revelation_place":"madinah","pages":[418,427]},{"id":34,"name_arabic":"سبإ","name_simple":"Saba","verses_count":54,"revelation_place":"makkah","pages":[428,434]},{"id":35,"name_arabic":"فاطر","name_simple":"Fatir","verses_count":45,"revelation_place":"makkah","pages":[434,440]},{"id":36,"name_arabic":"يس","name_simple":"Ya-Sin","verses_count":83,"revelation_place":"makkah","pages":[440,445]},{"id":37,"name_arabic":"الصافات","name_simple":"As-Saffat","verses_count":182,"revelation_place":"makkah","pages":[446,452]},{"id":38,"name_arabic":"ص","name_simple":"Sad","verses_count":88,"revelation_place":"makkah","pages":[453,458]},{"id":39,"name_arabic":"الزمر","name_simple":"Az-Zumar","verses_count":75,"revelation_place":"makkah","pages":[458,467]},{"id":40,"name_arabic":"غافر","name_simple":"Ghafir","verses_count":85,"revelation_place":"makkah","pages":[467,476]},{"id":41,"name_arabic":"فصلت","name_simple":"Fussilat","verses_count":54,"revelation_place":"makkah","pages":[477,482]},{"id":42,"name_arabic":"الشورى","name_simple":"Ash-Shuraa","verses_count":53,"revelation_place":"makkah","pages":[483,489]},{"id":43,"name_arabic":"الزخرف","name_simple":"Az-Zukhruf","verses_count":89,"revelation_place":"makkah","pages":[489,495]},{"id":44,"name_arabic":"الدخان","name_simple":"Ad-Dukhan","verses_count":59,"revelation_place":"makkah","pages":[496,498]},{"id":45,"name_arabic":"الجاثية","name_simple":"Al-Jathiyah","verses_count":37,"revelation_place":"makkah","pages":[499,502]},{"id":46,"name_arabic":"الأحقاف","name_simple":"Al-Ahqaf","verses_count":35,"revelation_place":"makkah","pages":[502,506]},{"id":47,"name_arabic":"محمد","name_simple":"Muhammad","verses_count":38,"revelation_place":"madinah","pages":[507,510]},{"id":48,"name_arabic":"الفتح","name_simple":"Al-Fath","verses_count":29,"revelation_place":"madinah","pages":[511,515]},{"id":49,"name_arabic":"الحجرات","name_simple":"Al-Hujurat","verses_count":18,"revelation_place":"madinah","pages":[515,517]},{"id":50,"name_arabic":"ق","name_simple":"Qaf","verses_count":45,"revelation_place":"makkah","pages":[518,520]},{"id":51,"name_arabic":"الذاريات","name_simple":"Adh-Dhariyat","verses_count":60,"revelation_place":"makkah","pages":[520,523]},{"id":52,"name_arabic":"الطور","name_simple":"At-Tur","verses_count":49,"revelation_place":"makkah","pages":[523,525]},{"id":53,"name_arabic":"النجم","name_simple":"An-Najm","verses_count":62,"revelation_place":"makkah","pages":[526,528]},{"id":54,"name_arabic":"القمر","name_simple":"Al-Qamar","verses_count":55,"revelation_place":"makkah","pages":[528,531]},{"id":55,"name_arabic":"الرحمن","name_simple":"Ar-Rahman","verses_count":78,"revelation_place":"madinah","pages":[531,534]},{"id":56,"name_arabic":"الواقعة","name_simple":"Al-Waqi'ah","verses_count":96,"revelation_place":"makkah","pages":[534,537]},{"id":57,"name_arabic":"الحديد","name_simple":"Al-Hadid","verses_count":29,"revelation_place":"madinah","pages":[537,541]},{"id":58,"name_arabic":"المجادلة","name_simple":"Al-Mujadila","verses_count":22,"revelation_place":"madinah","pages":[542,545]},{"id":59,"name_arabic":"الحشر","name_simple":"Al-Hashr","verses_count":24,"revelation_place":"madinah","pages":[545,548]},{"id":60,"name_arabic":"الممتحنة","name_simple":"Al-Mumtahanah","verses_count":13,"revelation_place":"madinah","pages":[549,551]},{"id":61,"name_arabic":"الصف","name_simple":"As-Saf","verses_count":14,"revelation_place":"madinah","pages":[551,552]},{"id":62,"name_arabic":"الجمعة","name_simple":"Al-Jumu'ah","verses_count":11,"revelation_place":"madinah","pages":[553,554]},{"id":63,"name_arabic":"المنافقون","name_simple":"Al-Munafiqun","verses_count":11,"revelation_place":"madinah","pages":[554,555]},{"id":64,"name_arabic":"التغابن","name_simple":"At-Taghabun","verses_count":18,"revelation_place":"madinah","pages":[556,557]},{"id":65,"name_arabic":"الطلاق","name_simple":"At-Talaq","verses_count":12,"revelation_place":"madinah","pages":[558,559]},{"id":66,"name_arabic":"التحريم","name_simple":"At-Tahrim","verses_count":12,"revelation_place":"madinah","pages":[560,561]},{"id":67,"name_arabic":"الملك","name_simple":"Al-Mulk","verses_count":30,"revelation_place":"makkah","pages":[562,564]},{"id":68,"name_arabic":"القلم","name_simple":"Al-Qalam","verses_count":52,"revelation_place":"makkah","pages":[564,566]},{"id":69,"name_arabic":"الحاقة","name_simple":"Al-Haqqah","verses_count":52,"revelation_place":"makkah","pages":[566,568]},{"id":70,"name_arabic":"المعارج","name_simple":"Al-Ma'arij","verses_count":44,"revelation_place":"makkah","pages":[568,570]},{"id":71,"name_arabic":"نوح","name_simple":"Nuh","verses_count":28,"revelation_place":"makkah","pages":[570,571]},{"id":72,"name_arabic":"الجن","name_simple":"Al-Jinn","verses_count":28,"revelation_place":"makkah","pages":[572,573]},{"id":73,"name_arabic":"المزمل","name_simple":"Al-Muzzammil","verses_count":20,"revelation_place":"makkah","pages":[574,575]},{"id":74,"name_arabic":"المدثر","name_simple":"Al-Muddaththir","verses_count":56,"revelation_place":"makkah","pages":[575,577]},{"id":75,"name_arabic":"القيامة","name_simple":"Al-Qiyamah","verses_count":40,"revelation_place":"makkah","pages":[577,578]},{"id":76,"name_arabic":"الانسان","name_simple":"Al-Insan","verses_count":31,"revelation_place":"madinah","pages":[578,580]},{"id":77,"name_arabic":"المرسلات","name_simple":"Al-Mursalat","verses_count":50,"revelation_place":"makkah","pages":[580,581]},{"id":78,"name_arabic":"النبإ","name_simple":"An-Naba","verses_count":40,"revelation_place":"makkah","pages":[582,583]},{"id":79,"name_arabic":"النازعات","name_simple":"An-Nazi'at","verses_count":46,"revelation_place":"makkah","pages":[583,584]},{"id":80,"name_arabic":"عبس","name_simple":"'Abasa","verses_count":42,"revelation_place":"makkah","pages":[585,585]},{"id":81,"name_arabic":"التكوير","name_simple":"At-Takwir","verses_count":29,"revelation_place":"makkah","pages":[586,586]},{"id":82,"name_arabic":"الإنفطار","name_simple":"Al-Infitar","verses_count":19,"revelation_place":"makkah","pages":[587,587]},{"id":83,"name_arabic":"المطففين","name_simple":"Al-Mutaffifin","verses_count":36,"revelation_place":"makkah","pages":[587,589]},{"id":84,"name_arabic":"الإنشقاق","name_simple":"Al-Inshiqaq","verses_count":25,"revelation_place":"makkah","pages":[589,589]},{"id":85,"name_arabic":"البروج","name_simple":"Al-Buruj","verses_count":22,"revelation_place":"makkah","pages":[590,590]},{"id":86,"name_arabic":"الطارق","name_simple":"At-Tariq","verses_count":17,"revelation_place":"makkah","pages":[591,591]},{"id":87,"name_arabic":"الأعلى","name_simple":"Al-A'la","verses_count":19,"revelation_place":"makkah","pages":[591,592]},{"id":88,"name_arabic":"الغاشية","name_simple":"Al-Ghashiyah","verses_count":26,"revelation_place":"makkah","pages":[592,592]},{"id":89,"name_arabic":"الفجر","name_simple":"Al-Fajr","verses_count":30,"revelation_place":"makkah","pages":[593,594]},{"id":90,"name_arabic":"البلد","name_simple":"Al-Balad","verses_count":20,"revelation_place":"makkah","pages":[594,594]},{"id":91,"name_arabic":"الشمس","name_simple":"Ash-Shams","verses_count":15,"revelation_place":"makkah","pages":[595,595]},{"id":92,"name_arabic":"الليل","name_simple":"Al-Layl","verses_count":21,"revelation_place":"makkah","pages":[595,596]},{"id":93,"name_arabic":"الضحى","name_simple":"Ad-Duhaa","verses_count":11,"revelation_place":"makkah","pages":[596,596]},{"id":94,"name_arabic":"الشرح","name_simple":"Ash-Sharh","verses_count":8,"revelation_place":"makkah","pages":[596,596]},{"id":95,"name_arabic":"التين","name_simple":"At-Tin","verses_count":8,"revelation_place":"makkah","pages":[597,597]},{"id":96,"name_arabic":"العلق","name_simple":"Al-'Alaq","verses_count":19,"revelation_place":"makkah","pages":[597,597]},{"id":97,"name_arabic":"القدر","name_simple":"Al-Qadr","verses_count":5,"revelation_place":"makkah","pages":[598,598]},{"id":98,"name_arabic":"البينة","name_simple":"Al-Bayyinah","verses_count":8,"revelation_place":"madinah","pages":[598,599]},{"id":99,"name_arabic":"الزلزلة","name_simple":"Az-Zalzalah","verses_count":8,"revelation_place":"madinah","pages":[599,599]},{"id":100,"name_arabic":"العاديات","name_simple":"Al-'Adiyat","verses_count":11,"revelation_place":"makkah","pages":[599,600]},{"id":101,"name_arabic":"القارعة","name_simple":"Al-Qari'ah","verses_count":11,"revelation_place":"makkah","pages":[600,600]},{"id":102,"name_arabic":"التكاثر","name_simple":"At-Takathur","verses_count":8,"revelation_place":"makkah","pages":[600,600]},{"id":103,"name_arabic":"العصر","name_simple":"Al-'Asr","verses_count":3,"revelation_place":"makkah","pages":[601,601]},{"id":104,"name_arabic":"الهمزة","name_simple":"Al-Humazah","verses_count":9,"revelation_place":"makkah","pages":[601,601]},{"id":105,"name_arabic":"الفيل","name_simple":"Al-Fil","verses_count":5,"revelation_place":"makkah","pages":[601,601]},{"id":106,"name_arabic":"قريش","name_simple":"Quraysh","verses_count":4,"revelation_place":"makkah","pages":[602,602]},{"id":107,"name_arabic":"الماعون","name_simple":"Al-Ma'un","verses_count":7,"revelation_place":"makkah","pages":[602,602]},{"id":108,"name_arabic":"الكوثر","name_simple":"Al-Kawthar","verses_count":3,"revelation_place":"makkah","pages":[602,602]},{"id":109,"name_arabic":"الكافرون","name_simple":"Al-Kafirun","verses_count":6,"revelation_place":"makkah","pages":[603,603]},{"id":110,"name_arabic":"النصر","name_simple":"An-Nasr","verses_count":3,"revelation_place":"madinah","pages":[603,603]},{"id":111,"name_arabic":"المسد","name_simple":"Al-Masad","verses_count":5,"revelation_place":"makkah","pages":[603,603]},{"id":112,"name_arabic":"الإخلاص","name_simple":"Al-Ikhlas","verses_count":4,"revelation_place":"makkah","pages":[604,604]},{"id":113,"name_arabic":"الفلق","name_simple":"Al-Falaq","verses_count":5,"revelation_place":"makkah","pages":[604,604]},{"id":114,"name_arabic":"الناس","name_simple":"An-Nas","verses_count":6,"revelation_place":"makkah","pages":[604,604]}],"surahs":{"1":{"id":1,"name_arabic":"الفاتحة","name_simple":"Al-Fatihah","verses_count":7,"revelation_place":"makkah","pages":[1,1],"bismillah_pre":false,"verses":[{"k":"1:1","n":1,"t":"بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ","juz":1,"page":1,"hizb":1,"tr":{"20":"In the name of Allāh,<sup foot_note=195932>1</sup> the Entirely Merciful, the Especially Merciful.<sup foot_note=195931>2</sup>","85":"In the name of God, the Lord of Mercy, the Giver of Mercy!"},"a":"Alafasy/mp3/001001.mp3"},{"k":"1:2","n":2,"t":"ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ","juz":1,"page":1,"hizb":1,"tr":{"20":"[All] praise is [due] to Allāh, Lord<sup foot_note=195933>1</sup> of the worlds -","85":"Praise belongs to God, Lord of the Worlds,"},"a":"Alafasy/mp3/001002.mp3"},{"k":"1:3","n":3,"t":"ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ","juz":1,"page":1,"hizb":1,"tr":{"20":"The Entirely Merciful, the Especially Merciful,","85":"the Lord of Mercy, the Giver of Mercy,"},"a":"Alafasy/mp3/001003.mp3"},{"k":"1:4","n":4,"t":"مَـٰلِكِ يَوْمِ ٱلدِّينِ","juz":1,"page":1,"hizb":1,"tr":{"20":"Sovereign of the Day of Recompense.<sup foot_note=195934>1</sup>","85":"Master of the Day of Judgement."},"a":"Alafasy/mp3/001004.mp3"},{"k":"1:5","n":5,"t":"إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ","juz":1,"page":1,"hizb":1,"tr":{"20":"It is You we worship and You we ask for help.","85":"It is You we worship; it is You we ask for help."},"a":"Alafasy/mp3/001005.mp3"},{"k":"1:6","n":6,"t":"ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ","juz":1,"page":1,"hizb":1,"tr":{"20":"Guide us to the straight path -","85":"Guide us to the straight path:"},"a":"Alafasy/mp3/001006.mp3"},{"k":"1:7","n":7,"t":"صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ","juz":1,"page":1,"hizb":1,"tr":{"20":"The path of those upon whom You have bestowed favor, not of those who have earned [Your] anger or of those who are astray.","85":"the path of those You have blessed, those who incur no anger and who have not gone astray."},"a":"Alafasy/mp3/001007.mp3"}]},"36":{"id":36,"name_arabic":"يس","name_simple":"Ya-Sin","verses_count":83,"revelation_place":"makkah","pages":[440,445],"bismillah_pre":true,"verses":[{"k":"36:1","n":1,"t":" يسٓ","juz":22,"page":440,"hizb":44,"tr":{"20":"Yā, Seen.<sup foot_note=197154>1</sup>","85":"Ya Sin"},"a":"Alafasy/mp3/036001.mp3"},{"k":"36:2","n":2,"t":"وَٱلْقُرْءَانِ ٱلْحَكِيمِ","juz":22,"page":440,"hizb":44,"tr":{"20":"By the wise<sup foot_note=197155>1</sup> Qur’ān,","85":"By the wise Quran,"},"a":"Alafasy/mp3/036002.mp3"},{"k":"36:3","n":3,"t":"إِنَّكَ لَمِنَ ٱلْمُرْسَلِينَ","juz":22,"page":440,"hizb":44,"tr":{"20":"Indeed you, [O Muḥammad], are from among the messengers,","85":"you [Muhammad] are truly one of the mes-sengers sent"},"a":"Alafasy/mp3/036003.mp3"},{"k":"36:4","n":4,"t":"عَلَىٰ صِرَٰطٍ مُّسْتَقِيمٍ","juz":22,"page":440,"hizb":44,"tr":{"20":"On a straight path.","85":"on a straight path,"},"a":"Alafasy/mp3/036004.mp3"},{"k":"36:5","n":5,"t":"تَنزِيلَ ٱلْعَزِيزِ ٱلرَّحِيمِ","juz":22,"page":440,"hizb":44,"tr":{"20":"[This is] a revelation of the Exalted in Might, the Merciful,","85":"with a revelation from the Almighty, the Lord of Mercy,"},"a":"Alafasy/mp3/036005.mp3"},{"k":"36:6","n":6,"t":"لِتُنذِرَ قَوْمًا مَّآ أُنذِرَ ءَابَآؤُهُمْ فَهُمْ غَـٰفِلُونَ","juz":22,"page":440,"hizb":44,"tr":{"20":"That you may warn a people whose forefathers were not warned, so they are unaware.","85":"to warn a people whose forefathers were not warned, and so they are unaware."},"a":"Alafasy/mp3/036006.mp3"},{"k":"36:7","n":7,"t":"لَقَدْ حَقَّ ٱلْقَوْلُ عَلَىٰٓ أَكْثَرِهِمْ فَهُمْ لَا يُؤْمِنُونَ","juz":22,"page":440,"hizb":44,"tr":{"20":"Already the word [i.e., decree] has come into effect upon most of them, so they do not believe.","85":"The verdict has been passed against most of them, for they refuse to believe."},"a":"Alafasy/mp3/036007.mp3"},{"k":"36:8","n":8,"t":"إِنَّا جَعَلْنَا فِىٓ أَعْنَـٰقِهِمْ أَغْلَـٰلًا فَهِىَ إِلَى ٱلْأَذْقَانِ فَهُم مُّقْمَحُونَ","juz":22,"page":440,"hizb":44,"tr":{"20":"Indeed, We have put shackles on their necks, and they are to their chins, so they are with heads [kept] aloft.","85":"[It is as if] We had placed [iron] collars around their necks, right up to their chins so that their heads are forced up"},"a":"Alafasy/mp3/036008.mp3"},{"k":"36:9","n":9,"t":"وَجَعَلْنَا مِنۢ بَيْنِ أَيْدِيهِمْ سَدًّا وَمِنْ خَلْفِهِمْ سَدًّا فَأَغْشَيْنَـٰهُمْ فَهُمْ لَا يُبْصِرُونَ","juz":22,"page":440,"hizb":44,"tr":{"20":"And We have put before them a barrier and behind them a barrier and covered them, so they do not see.","85":"and set barriers before and behind them, blocking their vision: they cannot see."},"a":"Alafasy/mp3/036009.mp3"},{"k":"36:10","n":10,"t":"وَسَوَآءٌ عَلَيْهِمْ ءَأَنذَرْتَهُمْ أَمْ لَمْ تُنذِرْهُمْ لَا يُؤْمِنُونَ","juz":22,"page":440,"hizb":44,"tr":{"20":"And it is all the same for them whether you warn them or do not warn them - they will not believe.","85":"It is all the same to them whether you warn them or not: they will not believe."},"a":"Alafasy/mp3/036010.mp3"},{"k":"36:11","n":11,"t":"إِنَّمَا تُنذِرُ مَنِ ٱتَّبَعَ ٱلذِّكْرَ وَخَشِىَ ٱلرَّحْمَـٰنَ بِٱلْغَيْبِ ۖ فَبَشِّرْهُ بِمَغْفِرَةٍ وَأَجْرٍ كَرِيمٍ","juz":22,"page":440,"hizb":44,"tr":{"20":"You can only warn one who follows the message and fears the Most Merciful unseen. So give him good tidings of forgiveness and noble reward.","85":"You can warn only those who will follow the Quran and hold the Merciful One in awe, though they cannot see Him: give such people the glad news of forgiveness and a noble reward."},"a":"Alafasy/mp3/036011.mp3"},{"k":"36:12","n":12,"t":"إِنَّا نَحْنُ نُحْىِ ٱلْمَوْتَىٰ وَنَكْتُبُ مَا قَدَّمُوا۟ وَءَاثَـٰرَهُمْ ۚ وَكُلَّ شَىْءٍ أَحْصَيْنَـٰهُ فِىٓ إِمَامٍ مُّبِينٍ","juz":22,"page":440,"hizb":44,"tr":{"20":"Indeed, it is We who bring the dead to life and record what they have put forth and what they left behind, and all things We have enumerated in a clear register.","85":"We shall certainly bring the dead back to life, and We record what they send ahead of them as well as what they leave behind: We keep an account of everything in a clear Record."},"a":"Alafasy/mp3/036012.mp3"},{"k":"36:13","n":13,"t":"وَٱضْرِبْ لَهُم مَّثَلًا أَصْحَـٰبَ ٱلْقَرْيَةِ إِذْ جَآءَهَا ٱلْمُرْسَلُونَ","juz":22,"page":441,"hizb":44,"tr":{"20":"And present to them an example: the people of the city, when the messengers came to it -","85":"Give them the example of the people to whose town messengers came."},"a":"Alafasy/mp3/036013.mp3"},{"k":"36:14","n":14,"t":"إِذْ أَرْسَلْنَآ إِلَيْهِمُ ٱثْنَيْنِ فَكَذَّبُوهُمَا فَعَزَّزْنَا بِثَالِثٍ فَقَالُوٓا۟ إِنَّآ إِلَيْكُم مُّرْسَلُونَ","juz":22,"page":441,"hizb":44,"tr":{"20":"When We sent to them two but they denied them, so We strengthened [them] with a third, and they said, \"Indeed, we are messengers to you.\"","85":"We sent two messengers but they rejected both. Then We reinforced them with a third. They said, ‘Truly, we are messengers to you,’"},"a":"Alafasy/mp3/036014.mp3"},{"k":"36:15","n":15,"t":"قَالُوا۟ مَآ أَنتُمْ إِلَّا بَشَرٌ مِّثْلُنَا وَمَآ أَنزَلَ ٱلرَّحْمَـٰنُ مِن شَىْءٍ إِنْ أَنتُمْ إِلَّا تَكْذِبُونَ","juz":22,"page":441,"hizb":44,"tr":{"20":"They said, \"You are not but human beings like us, and the Most Merciful has not revealed a thing. You are only telling lies.\"","85":"but they answered, ‘You are only men like ourselves. The Lord of Mercy has sent nothing; you are just lying.'"},"a":"Alafasy/mp3/036015.mp3"},{"k":"36:16","n":16,"t":"قَالُوا۟ رَبُّنَا يَعْلَمُ إِنَّآ إِلَيْكُمْ لَمُرْسَلُونَ","juz":22,"page":441,"hizb":44,"tr":{"20":"They said, \"Our Lord knows that we are messengers to you,","85":"They said, ‘Our Lord knows that we have been sent to you."},"a":"Alafasy/mp3/036016.mp3"},{"k":"36:17","n":17,"t":"وَمَا عَلَيْنَآ إِلَّا ٱلْبَلَـٰغُ ٱلْمُبِينُ","juz":22,"page":441,"hizb":44,"tr":{"20":"And we are not responsible except for clear notification.\"","85":"Our duty is only to deliver the message to you,’"},"a":"Alafasy/mp3/036017.mp3"},{"k":"36:18","n":18,"t":"قَالُوٓا۟ إِنَّا تَطَيَّرْنَا بِكُمْ ۖ لَئِن لَّمْ تَنتَهُوا۟ لَنَرْجُمَنَّكُمْ وَلَيَمَسَّنَّكُم مِّنَّا عَذَابٌ أَلِيمٌ","juz":22,"page":441,"hizb":44,"tr":{"20":"They said, \"Indeed, we consider you a bad omen. If you do not desist, we will surely stone you, and there will surely touch you, from us, a painful punishment.\"","85":"but they answered, ‘We think you are an evil omen. If you do not stop, we shall stone you, and inflict a painful torment on you.’"},"a":"Alafasy/mp3/036018.mp3"},{"k":"36:19","n":19,"t":"قَالُوا۟ طَـٰٓئِرُكُم مَّعَكُمْ ۚ أَئِن ذُكِّرْتُم ۚ بَلْ أَنتُمْ قَوْمٌ مُّسْرِفُونَ","juz":22,"page":441,"hizb":44,"tr":{"20":"They said, \"Your omen [i.e., fate] is with yourselves. Is it<sup foot_note=197156>1</sup> because you were reminded? Rather, you are a transgressing people.\"","85":"The messengers said, ‘The evil omen is within yourselves. Why do you take it as an evil omen when you are reminded of the Truth? You are going too far!’"},"a":"Alafasy/mp3/036019.mp3"},{"k":"36:20","n":20,"t":"وَجَآءَ مِنْ أَقْصَا ٱلْمَدِينَةِ رَجُلٌ يَسْعَىٰ قَالَ يَـٰقَوْمِ ٱتَّبِعُوا۟ ٱلْمُرْسَلِينَ","juz":22,"page":441,"hizb":44,"tr":{"20":"And there came from the farthest end of the city a man, running. He said, \"O my people, follow the messengers.","85":"Then, from the furthest part of the city, a man came running. He said, ‘My people, follow the messengers."},"a":"Alafasy/mp3/036020.mp3"},{"k":"36:21","n":21,"t":"ٱتَّبِعُوا۟ مَن لَّا يَسْـَٔلُكُمْ أَجْرًا وَهُم مُّهْتَدُونَ","juz":22,"page":441,"hizb":44,"tr":{"20":"Follow those who do not ask of you [any] payment, and they are [rightly] guided.","85":"Follow them: they are not asking you to reward them and they are rightly guided."},"a":"Alafasy/mp3/036021.mp3"},{"k":"36:22","n":22,"t":"وَمَا لِىَ لَآ أَعْبُدُ ٱلَّذِى فَطَرَنِى وَإِلَيْهِ تُرْجَعُونَ","juz":22,"page":441,"hizb":44,"tr":{"20":"And why should I not worship He who created me and to whom you will be returned?","85":"Why should I not worship the One who created me? It is to Him that you will be returned."},"a":"Alafasy/mp3/036022.mp3"},{"k":"36:23","n":23,"t":"ءَأَتَّخِذُ مِن دُونِهِۦٓ ءَالِهَةً إِن يُرِدْنِ ٱلرَّحْمَـٰنُ بِضُرٍّ لَّا تُغْنِ عَنِّى شَفَـٰعَتُهُمْ شَيْـًٔا وَلَا يُنقِذُونِ","juz":22,"page":441,"hizb":44,"tr":{"20":"Should I take other than Him [false] deities [while], if the Most Merciful intends for me some adversity, their intercession will not avail me at all, nor can they save me?","85":"How could I take besides Him any other gods, whose intercession will not help me and who would not be able to save me if the Lord of Mercy wished to harm me?"},"a":"Alafasy/mp3/036023.mp3"},{"k":"36:24","n":24,"t":"إِنِّىٓ إِذًا لَّفِى ضَلَـٰلٍ مُّبِينٍ","juz":22,"page":441,"hizb":44,"tr":{"20":"Indeed, I would then be in manifest error.","85":"Then I would clearly be in the wrong."},"a":"Alafasy/mp3/036024.mp3"},{"k":"36:25","n":25,"t":"إِنِّىٓ ءَامَنتُ بِرَبِّكُمْ فَٱسْمَعُونِ","juz":22,"page":441,"hizb":44,"tr":{"20":"Indeed, I have believed in your Lord, so listen to me.\"","85":"I believe in your Lord, so listen to me.’"},"a":"Alafasy/mp3/036025.mp3"},{"k":"36:26","n":26,"t":"قِيلَ ٱدْخُلِ ٱلْجَنَّةَ ۖ قَالَ يَـٰلَيْتَ قَوْمِى يَعْلَمُونَ","juz":22,"page":441,"hizb":44,"tr":{"20":"It was said, \"Enter Paradise.\"<sup foot_note=197157>1</sup> He said, \"I wish my people could know","85":"He was told, ‘Enter the Garden,’ so he said, ‘If only my people knew"},"a":"Alafasy/mp3/036026.mp3"},{"k":"36:27","n":27,"t":"بِمَا غَفَرَ لِى رَبِّى وَجَعَلَنِى مِنَ ٱلْمُكْرَمِينَ","juz":22,"page":441,"hizb":44,"tr":{"20":"Of how my Lord has forgiven me and placed me among the honored.\"","85":"how my Lord has forgiven me and set me among the highly honoured.’"},"a":"Alafasy/mp3/036027.mp3"},{"k":"36:28","n":28,"t":"۞ وَمَآ أَنزَلْنَا عَلَىٰ قَوْمِهِۦ مِنۢ بَعْدِهِۦ مِن جُندٍ مِّنَ ٱلسَّمَآءِ وَمَا كُنَّا مُنزِلِينَ","juz":23,"page":442,"hizb":45,"tr":{"20":"And We did not send down upon his people after him any soldiers from the heaven, nor would We have done so.","85":"After him We did not send any army from heaven against his people, nor were We about to:"},"a":"Alafasy/mp3/036028.mp3"},{"k":"36:29","n":29,"t":"إِن كَانَتْ إِلَّا صَيْحَةً وَٰحِدَةً فَإِذَا هُمْ خَـٰمِدُونَ","juz":23,"page":442,"hizb":45,"tr":{"20":"It was not but one shout,<sup foot_note=197158>1</sup> and immediately they were extinguished.","85":"there was just one blast, and they fell down lifeless."},"a":"Alafasy/mp3/036029.mp3"},{"k":"36:30","n":30,"t":"يَـٰحَسْرَةً عَلَى ٱلْعِبَادِ ۚ مَا يَأْتِيهِم مِّن رَّسُولٍ إِلَّا كَانُوا۟ بِهِۦ يَسْتَهْزِءُونَ","juz":23,"page":442,"hizb":45,"tr":{"20":"How regretful for the servants. There did not come to them any messenger except that they used to ridicule him.","85":"Alas for human beings! Whenever a messenger comes to them they ridicule him."},"a":"Alafasy/mp3/036030.mp3"},{"k":"36:31","n":31,"t":"أَلَمْ يَرَوْا۟ كَمْ أَهْلَكْنَا قَبْلَهُم مِّنَ ٱلْقُرُونِ أَنَّهُمْ إِلَيْهِمْ لَا يَرْجِعُونَ","juz":23,"page":442,"hizb":45,"tr":{"20":"Have they not considered how many generations We destroyed before them - that they to them<sup foot_note=197159>1</sup> will not return?","85":"Do they not see how many generations We have destroyed before them, none of whom will ever come back to them?"},"a":"Alafasy/mp3/036031.mp3"},{"k":"36:32","n":32,"t":"وَإِن كُلٌّ لَّمَّا جَمِيعٌ لَّدَيْنَا مُحْضَرُونَ","juz":23,"page":442,"hizb":45,"tr":{"20":"And indeed, all of them will yet be brought present before Us.","85":"[Yet] all of them will be brought before Us."},"a":"Alafasy/mp3/036032.mp3"},{"k":"36:33","n":33,"t":"وَءَايَةٌ لَّهُمُ ٱلْأَرْضُ ٱلْمَيْتَةُ أَحْيَيْنَـٰهَا وَأَخْرَجْنَا مِنْهَا حَبًّا فَمِنْهُ يَأْكُلُونَ","juz":23,"page":442,"hizb":45,"tr":{"20":"And a sign for them is the dead earth. We have brought it to life and brought forth from it grain, and from it they eat.","85":"There is a sign for them in the lifeless earth: We give it life and We produce grain from it for them to eat;"},"a":"Alafasy/mp3/036033.mp3"},{"k":"36:34","n":34,"t":"وَجَعَلْنَا فِيهَا جَنَّـٰتٍ مِّن نَّخِيلٍ وَأَعْنَـٰبٍ وَفَجَّرْنَا فِيهَا مِنَ ٱلْعُيُونِ","juz":23,"page":442,"hizb":45,"tr":{"20":"And We placed therein gardens of palm trees and grapevines and caused to burst forth therefrom some springs -","85":"We have put gardens of date palms and grapes in the earth, and We have made springs of water gush out of it"},"a":"Alafasy/mp3/036034.mp3"},{"k":"36:35","n":35,"t":"لِيَأْكُلُوا۟ مِن ثَمَرِهِۦ وَمَا عَمِلَتْهُ أَيْدِيهِمْ ۖ أَفَلَا يَشْكُرُونَ","juz":23,"page":442,"hizb":45,"tr":{"20":"That they may eat of His fruit.<sup foot_note=197161>1</sup> And their hands have not produced it,<sup foot_note=197160>2</sup> so will they not be grateful?","85":"so that they could eat its fruit. It was not their own hands that made all this. How can they not give thanks?"},"a":"Alafasy/mp3/036035.mp3"},{"k":"36:36","n":36,"t":"سُبْحَـٰنَ ٱلَّذِى خَلَقَ ٱلْأَزْوَٰجَ كُلَّهَا مِمَّا تُنۢبِتُ ٱلْأَرْضُ وَمِنْ أَنفُسِهِمْ وَمِمَّا لَا يَعْلَمُونَ","juz":23,"page":442,"hizb":45,"tr":{"20":"Exalted is He who created all pairs<sup foot_note=197162>1</sup> - from what the earth grows and from themselves and from that which they do not know.","85":"Glory be to Him who created all the pairs of things that the earth produces, as well as themselves and other things they do not know about."},"a":"Alafasy/mp3/036036.mp3"},{"k":"36:37","n":37,"t":"وَءَايَةٌ لَّهُمُ ٱلَّيْلُ نَسْلَخُ مِنْهُ ٱلنَّهَارَ فَإِذَا هُم مُّظْلِمُونَ","juz":23,"page":442,"hizb":45,"tr":{"20":"And a sign for them is the night. We remove<sup foot_note=197163>1</sup> from it the [light of] day, so they are [left] in darkness.","85":"The night is also a sign for them: We strip the daylight from it, and- lo and behold!- they are in darkness."},"a":"Alafasy/mp3/036037.mp3"},{"k":"36:38","n":38,"t":"وَٱلشَّمْسُ تَجْرِى لِمُسْتَقَرٍّ لَّهَا ۚ ذَٰلِكَ تَقْدِيرُ ٱلْعَزِيزِ ٱلْعَلِيمِ","juz":23,"page":442,"hizb":45,"tr":{"20":"And the sun runs [on course] toward its stopping point. That is the determination of the Exalted in Might, the Knowing.","85":"The sun, too, runs its determined course laid down for it by the Almighty, the All Knowing."},"a":"Alafasy/mp3/036038.mp3"},{"k":"36:39","n":39,"t":"وَٱلْقَمَرَ قَدَّرْنَـٰهُ مَنَازِلَ حَتَّىٰ عَادَ كَٱلْعُرْجُونِ ٱلْقَدِيمِ","juz":23,"page":442,"hizb":45,"tr":{"20":"And the moon - We have determined for it phases, until it returns [appearing] like the old date stalk.","85":"We have determined phases for the moon until finally it becomes like an old date-stalk."},"a":"Alafasy/mp3/036039.mp3"},{"k":"36:40","n":40,"t":"لَا ٱلشَّمْسُ يَنۢبَغِى لَهَآ أَن تُدْرِكَ ٱلْقَمَرَ وَلَا ٱلَّيْلُ سَابِقُ ٱلنَّهَارِ ۚ وَكُلٌّ فِى فَلَكٍ يَسْبَحُونَ","juz":23,"page":442,"hizb":45,"tr":{"20":"It is not allowable [i.e., possible] for the sun to reach the moon, nor does the night overtake the day, but each, in an orbit, is swimming.","85":"The sun cannot overtake the moon, nor can the night outrun the day: each floats in [its own] orbit."},"a":"Alafasy/mp3/036040.mp3"},{"k":"36:41","n":41,"t":"وَءَايَةٌ لَّهُمْ أَنَّا حَمَلْنَا ذُرِّيَّتَهُمْ فِى ٱلْفُلْكِ ٱلْمَشْحُونِ","juz":23,"page":443,"hizb":45,"tr":{"20":"And a sign for them is that We carried their forefathers<sup foot_note=197164>1</sup> in a laden ship.","85":"Another sign for them is that We carried their seed in the laden Ark,"},"a":"Alafasy/mp3/036041.mp3"},{"k":"36:42","n":42,"t":"وَخَلَقْنَا لَهُم مِّن مِّثْلِهِۦ مَا يَرْكَبُونَ","juz":23,"page":443,"hizb":45,"tr":{"20":"And We created for them from the likes of it that which they ride.","85":"and We have made similar things for them to ride in."},"a":"Alafasy/mp3/036042.mp3"},{"k":"36:43","n":43,"t":"وَإِن نَّشَأْ نُغْرِقْهُمْ فَلَا صَرِيخَ لَهُمْ وَلَا هُمْ يُنقَذُونَ","juz":23,"page":443,"hizb":45,"tr":{"20":"And if We should will, We could drown them; then no one responding to a cry would there be for them, nor would they be saved","85":"If We wished, We could drown them, and there would be no one to help them: they could not be saved."},"a":"Alafasy/mp3/036043.mp3"},{"k":"36:44","n":44,"t":"إِلَّا رَحْمَةً مِّنَّا وَمَتَـٰعًا إِلَىٰ حِينٍ","juz":23,"page":443,"hizb":45,"tr":{"20":"Except as a mercy from Us and provision for a time.","85":"Only by Our mercy could they be reprieved to enjoy life for a while."},"a":"Alafasy/mp3/036044.mp3"},{"k":"36:45","n":45,"t":"وَإِذَا قِيلَ لَهُمُ ٱتَّقُوا۟ مَا بَيْنَ أَيْدِيكُمْ وَمَا خَلْفَكُمْ لَعَلَّكُمْ تُرْحَمُونَ","juz":23,"page":443,"hizb":45,"tr":{"20":"But when it is said to them, \"Beware of what is before you and what is behind you;<sup foot_note=197166>1</sup> perhaps you will receive mercy...\"<sup foot_note=197165>2</sup>","85":"Yet when they are told, ‘Beware of what lies before and behind you, so that you may be given mercy,’"},"a":"Alafasy/mp3/036045.mp3"},{"k":"36:46","n":46,"t":"وَمَا تَأْتِيهِم مِّنْ ءَايَةٍ مِّنْ ءَايَـٰتِ رَبِّهِمْ إِلَّا كَانُوا۟ عَنْهَا مُعْرِضِينَ","juz":23,"page":443,"hizb":45,"tr":{"20":"And no sign comes to them from the signs of their Lord except that they are from it turning away.","85":"they ignore every single sign that comes to them from their Lord,"},"a":"Alafasy/mp3/036046.mp3"},{"k":"36:47","n":47,"t":"وَإِذَا قِيلَ لَهُمْ أَنفِقُوا۟ مِمَّا رَزَقَكُمُ ٱللَّهُ قَالَ ٱلَّذِينَ كَفَرُوا۟ لِلَّذِينَ ءَامَنُوٓا۟ أَنُطْعِمُ مَن لَّوْ يَشَآءُ ٱللَّهُ أَطْعَمَهُۥٓ إِنْ أَنتُمْ إِلَّا فِى ضَلَـٰلٍ مُّبِينٍ","juz":23,"page":443,"hizb":45,"tr":{"20":"And when it is said to them, \"Spend from that which Allāh has provided for you,\" those who disbelieve say to those who believe, \"Should we feed one whom, if Allāh had willed, He would have fed? You are not but in clear error.\"","85":"and when they are told, ‘Give to others out of what God has provided for you,’ the disbelievers say to the believers, ‘Why should we feed those that God could feed if He wanted? You must be deeply misguided.’"},"a":"Alafasy/mp3/036047.mp3"},{"k":"36:48","n":48,"t":"وَيَقُولُونَ مَتَىٰ هَـٰذَا ٱلْوَعْدُ إِن كُنتُمْ صَـٰدِقِينَ","juz":23,"page":443,"hizb":45,"tr":{"20":"And they say, \"When is this promise, if you should be truthful?\"","85":"And they say, ‘When will this promise be fulfilled, if what you say is true?’"},"a":"Alafasy/mp3/036048.mp3"},{"k":"36:49","n":49,"t":"مَا يَنظُرُونَ إِلَّا صَيْحَةً وَٰحِدَةً تَأْخُذُهُمْ وَهُمْ يَخِصِّمُونَ","juz":23,"page":443,"hizb":45,"tr":{"20":"They do not await except one blast<sup foot_note=197167>1</sup> which will seize them while they are disputing.","85":"But all they are waiting for is a single blast that will overtake them while they are still arguing with each other."},"a":"Alafasy/mp3/036049.mp3"},{"k":"36:50","n":50,"t":"فَلَا يَسْتَطِيعُونَ تَوْصِيَةً وَلَآ إِلَىٰٓ أَهْلِهِمْ يَرْجِعُونَ","juz":23,"page":443,"hizb":45,"tr":{"20":"And they will not be able [to give] any instruction, nor to their people can they return.","85":"They will have no time to make bequests, nor will they have the chance to return to their own people."},"a":"Alafasy/mp3/036050.mp3"},{"k":"36:51","n":51,"t":"وَنُفِخَ فِى ٱلصُّورِ فَإِذَا هُم مِّنَ ٱلْأَجْدَاثِ إِلَىٰ رَبِّهِمْ يَنسِلُونَ","juz":23,"page":443,"hizb":45,"tr":{"20":"And the Horn will be blown;<sup foot_note=197168>1</sup> and at once from the graves to their Lord they will hasten.","85":"The Trumpet will be sounded and- lo and behold!- they will rush out to their Lord from their graves."},"a":"Alafasy/mp3/036051.mp3"},{"k":"36:52","n":52,"t":"قَالُوا۟ يَـٰوَيْلَنَا مَنۢ بَعَثَنَا مِن مَّرْقَدِنَا ۜ ۗ هَـٰذَا مَا وَعَدَ ٱلرَّحْمَـٰنُ وَصَدَقَ ٱلْمُرْسَلُونَ","juz":23,"page":443,"hizb":45,"tr":{"20":"They will say, \"O woe to us! Who has raised us up from our sleeping place?\" [The reply will be], \"This is what the Most Merciful had promised, and the messengers told the truth.\"","85":"They will say, ‘Alas for us! Who has resurrected us from our resting places?’ [They will be told], ‘This is what the Lord of Mercy promised, and the messengers told the truth.’"},"a":"Alafasy/mp3/036052.mp3"},{"k":"36:53","n":53,"t":"إِن كَانَتْ إِلَّا صَيْحَةً وَٰحِدَةً فَإِذَا هُمْ جَمِيعٌ لَّدَيْنَا مُحْضَرُونَ","juz":23,"page":443,"hizb":45,"tr":{"20":"It will not be but one blast, and at once they are all brought present before Us.","85":"It was just one single blast and then- lo and behold!- they were all brought before Us."},"a":"Alafasy/mp3/036053.mp3"},{"k":"36:54","n":54,"t":"فَٱلْيَوْمَ لَا تُظْلَمُ نَفْسٌ شَيْـًٔا وَلَا تُجْزَوْنَ إِلَّا مَا كُنتُمْ تَعْمَلُونَ","juz":23,"page":443,"hizb":45,"tr":{"20":"So today [i.e., the Day of Judgement] no soul will be wronged at all, and you will not be recompensed except for what you used to do.","85":"‘Today, no soul will be wronged in the least: you will only be repaid for your deeds."},"a":"Alafasy/mp3/036054.mp3"},{"k":"36:55","n":55,"t":"إِنَّ أَصْحَـٰبَ ٱلْجَنَّةِ ٱلْيَوْمَ فِى شُغُلٍ فَـٰكِهُونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"Indeed the companions of Paradise, that Day, will be amused in [joyful] occupation -","85":"The people of Paradise today are happily occupied-"},"a":"Alafasy/mp3/036055.mp3"},{"k":"36:56","n":56,"t":"هُمْ وَأَزْوَٰجُهُمْ فِى ظِلَـٰلٍ عَلَى ٱلْأَرَآئِكِ مُتَّكِـُٔونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"They and their spouses - in shade, reclining on adorned couches.","85":"they and their spouses- seated on couches in the shade."},"a":"Alafasy/mp3/036056.mp3"},{"k":"36:57","n":57,"t":"لَهُمْ فِيهَا فَـٰكِهَةٌ وَلَهُم مَّا يَدَّعُونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"For them therein is fruit, and for them is whatever they request [or wish]","85":"There they have fruit and whatever they ask for."},"a":"Alafasy/mp3/036057.mp3"},{"k":"36:58","n":58,"t":"سَلَـٰمٌ قَوْلًا مِّن رَّبٍّ رَّحِيمٍ","juz":23,"page":444,"hizb":45,"tr":{"20":"[And] \"Peace,\" a word from a Merciful Lord.","85":"“Peace,” a word from the Lord of Mercy."},"a":"Alafasy/mp3/036058.mp3"},{"k":"36:59","n":59,"t":"وَٱمْتَـٰزُوا۟ ٱلْيَوْمَ أَيُّهَا ٱلْمُجْرِمُونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"[Then He will say], \"But stand apart today, you criminals.<sup foot_note=197169>1</sup>","85":"But step aside today, you guilty ones."},"a":"Alafasy/mp3/036059.mp3"},{"k":"36:60","n":60,"t":"۞ أَلَمْ أَعْهَدْ إِلَيْكُمْ يَـٰبَنِىٓ ءَادَمَ أَن لَّا تَعْبُدُوا۟ ٱلشَّيْطَـٰنَ ۖ إِنَّهُۥ لَكُمْ عَدُوٌّ مُّبِينٌ","juz":23,"page":444,"hizb":45,"tr":{"20":"Did I not enjoin upon you, O children of Adam, that you not worship Satan - [for] indeed, he is to you a clear enemy -","85":"Children of Adam, did I not command you not to serve Satan, for he was your sworn enemy,"},"a":"Alafasy/mp3/036060.mp3"},{"k":"36:61","n":61,"t":"وَأَنِ ٱعْبُدُونِى ۚ هَـٰذَا صِرَٰطٌ مُّسْتَقِيمٌ","juz":23,"page":444,"hizb":45,"tr":{"20":"And that you worship [only] Me? This is a straight path.","85":"but to serve Me? This is the straight path."},"a":"Alafasy/mp3/036061.mp3"},{"k":"36:62","n":62,"t":"وَلَقَدْ أَضَلَّ مِنكُمْ جِبِلًّا كَثِيرًا ۖ أَفَلَمْ تَكُونُوا۟ تَعْقِلُونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"And he had already led astray from among you much of creation, so did you not use reason?","85":"He has led great numbers of you astray. Did you not use your reason?"},"a":"Alafasy/mp3/036062.mp3"},{"k":"36:63","n":63,"t":"هَـٰذِهِۦ جَهَنَّمُ ٱلَّتِى كُنتُمْ تُوعَدُونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"This is the Hellfire which you were promised.","85":"So this is the Fire that you were warned against."},"a":"Alafasy/mp3/036063.mp3"},{"k":"36:64","n":64,"t":"ٱصْلَوْهَا ٱلْيَوْمَ بِمَا كُنتُمْ تَكْفُرُونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"[Enter to] burn therein today for what you used to deny.\"<sup foot_note=197170>1</sup>","85":"Enter it today, because you went on ignoring [my commands].’"},"a":"Alafasy/mp3/036064.mp3"},{"k":"36:65","n":65,"t":"ٱلْيَوْمَ نَخْتِمُ عَلَىٰٓ أَفْوَٰهِهِمْ وَتُكَلِّمُنَآ أَيْدِيهِمْ وَتَشْهَدُ أَرْجُلُهُم بِمَا كَانُوا۟ يَكْسِبُونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"That Day, We will seal over their mouths, and their hands will speak to Us, and their feet will testify about what they used to earn.","85":"On that Day We shall seal up their mouths, but their hands will speak to Us, and their feet bear witness to everything they have done."},"a":"Alafasy/mp3/036065.mp3"},{"k":"36:66","n":66,"t":"وَلَوْ نَشَآءُ لَطَمَسْنَا عَلَىٰٓ أَعْيُنِهِمْ فَٱسْتَبَقُوا۟ ٱلصِّرَٰطَ فَأَنَّىٰ يُبْصِرُونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"And if We willed, We could have obliterated their eyes, and they would race to [find] the path, and how could they see?<sup foot_note=197171>1</sup>","85":"If it had been Our will, We could have taken away their sight. They would have struggled to find the way, but how could they have seen it?"},"a":"Alafasy/mp3/036066.mp3"},{"k":"36:67","n":67,"t":"وَلَوْ نَشَآءُ لَمَسَخْنَـٰهُمْ عَلَىٰ مَكَانَتِهِمْ فَمَا ٱسْتَطَـٰعُوا۟ مُضِيًّا وَلَا يَرْجِعُونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"And if We willed, We could have deformed them, [paralyzing them] in their places so they would not be able to proceed, nor could they return.<sup foot_note=197172>1</sup>","85":"If it had been Our will, We could have paralysed them where they stood, so that they could not move forward or backward."},"a":"Alafasy/mp3/036067.mp3"},{"k":"36:68","n":68,"t":"وَمَن نُّعَمِّرْهُ نُنَكِّسْهُ فِى ٱلْخَلْقِ ۖ أَفَلَا يَعْقِلُونَ","juz":23,"page":444,"hizb":45,"tr":{"20":"And he to whom We grant long life We reverse in creation;<sup foot_note=197173>1</sup> so will they not understand?","85":"If We extend anyone’s life, We reverse his development. Do they not use their reason?"},"a":"Alafasy/mp3/036068.mp3"},{"k":"36:69","n":69,"t":"وَمَا عَلَّمْنَـٰهُ ٱلشِّعْرَ وَمَا يَنۢبَغِى لَهُۥٓ ۚ إِنْ هُوَ إِلَّا ذِكْرٌ وَقُرْءَانٌ مُّبِينٌ","juz":23,"page":444,"hizb":45,"tr":{"20":"And We did not give him [i.e., Prophet Muḥammad (ﷺ)] knowledge of poetry, nor is it befitting for him. It is not but a message and a clear Qur’ān","85":"We have not taught the Prophet poetry, nor could he everhave been a poet."},"a":"Alafasy/mp3/036069.mp3"},{"k":"36:70","n":70,"t":"لِّيُنذِرَ مَن كَانَ حَيًّا وَيَحِقَّ ٱلْقَوْلُ عَلَى ٱلْكَـٰفِرِينَ","juz":23,"page":444,"hizb":45,"tr":{"20":"To warn whoever is alive<sup foot_note=197174>1</sup> and justify the word [i.e., decree] against the disbelievers.","85":"This is a revelation, an illuminating Quran to warn anyone who is truly alive, so that God’s verdict may be passed against the disbelievers."},"a":"Alafasy/mp3/036070.mp3"},{"k":"36:71","n":71,"t":"أَوَلَمْ يَرَوْا۟ أَنَّا خَلَقْنَا لَهُم مِّمَّا عَمِلَتْ أَيْدِينَآ أَنْعَـٰمًا فَهُمْ لَهَا مَـٰلِكُونَ","juz":23,"page":445,"hizb":45,"tr":{"20":"Do they not see that We have created for them from what Our hands<sup foot_note=197175>1</sup> have made, grazing livestock, and [then] they are their owners?","85":"Can they not see how, among the things made by Our hands, We have created livestock they control,"},"a":"Alafasy/mp3/036071.mp3"},{"k":"36:72","n":72,"t":"وَذَلَّلْنَـٰهَا لَهُمْ فَمِنْهَا رَكُوبُهُمْ وَمِنْهَا يَأْكُلُونَ","juz":23,"page":445,"hizb":45,"tr":{"20":"And We have tamed them for them, so some of them they ride, and some of them they eat.","85":"and made them obedient, so that some can be used for riding, some for food,"},"a":"Alafasy/mp3/036072.mp3"},{"k":"36:73","n":73,"t":"وَلَهُمْ فِيهَا مَنَـٰفِعُ وَمَشَارِبُ ۖ أَفَلَا يَشْكُرُونَ","juz":23,"page":445,"hizb":45,"tr":{"20":"And for them therein are [other] benefits and drinks, so will they not be grateful?","85":"some for other benefits, and some for drink? Will they not give thanks?"},"a":"Alafasy/mp3/036073.mp3"},{"k":"36:74","n":74,"t":"وَٱتَّخَذُوا۟ مِن دُونِ ٱللَّهِ ءَالِهَةً لَّعَلَّهُمْ يُنصَرُونَ","juz":23,"page":445,"hizb":45,"tr":{"20":"But they have taken besides Allāh [false] deities that perhaps they would be helped.","85":"Yet they have taken other gods besides God to help them,"},"a":"Alafasy/mp3/036074.mp3"},{"k":"36:75","n":75,"t":"لَا يَسْتَطِيعُونَ نَصْرَهُمْ وَهُمْ لَهُمْ جُندٌ مُّحْضَرُونَ","juz":23,"page":445,"hizb":45,"tr":{"20":"They are not able to help them, and they [themselves] are for them soldiers in attendance.<sup foot_note=197176>1</sup>","85":"though these could not do so even if they called a whole army of them together!"},"a":"Alafasy/mp3/036075.mp3"},{"k":"36:76","n":76,"t":"فَلَا يَحْزُنكَ قَوْلُهُمْ ۘ إِنَّا نَعْلَمُ مَا يُسِرُّونَ وَمَا يُعْلِنُونَ","juz":23,"page":445,"hizb":45,"tr":{"20":"So let not their speech grieve you. Indeed, We know what they conceal and what they declare.","85":"So [Prophet] do not be distressed at what they say: We know what they conceal and what they reveal."},"a":"Alafasy/mp3/036076.mp3"},{"k":"36:77","n":77,"t":"أَوَلَمْ يَرَ ٱلْإِنسَـٰنُ أَنَّا خَلَقْنَـٰهُ مِن نُّطْفَةٍ فَإِذَا هُوَ خَصِيمٌ مُّبِينٌ","juz":23,"page":445,"hizb":45,"tr":{"20":"Does man not consider that We created him from a [mere] sperm-drop - then at once<sup foot_note=197177>1</sup> he is a clear adversary?","85":"Can man not see that We created him from a drop of fluid? Yet- lo and behold!- he disputes openly,"},"a":"Alafasy/mp3/036077.mp3"},{"k":"36:78","n":78,"t":"وَضَرَبَ لَنَا مَثَلًا وَنَسِىَ خَلْقَهُۥ ۖ قَالَ مَن يُحْىِ ٱلْعِظَـٰمَ وَهِىَ رَمِيمٌ","juz":23,"page":445,"hizb":45,"tr":{"20":"And he presents for Us an example<sup foot_note=197178>1</sup> and forgets his [own] creation. He says, \"Who will give life to bones while they are disintegrated?\"","85":"producing arguments against Us, forgetting his own creation. He says, ‘Who can give life back to bones after they have decayed?’"},"a":"Alafasy/mp3/036078.mp3"},{"k":"36:79","n":79,"t":"قُلْ يُحْيِيهَا ٱلَّذِىٓ أَنشَأَهَآ أَوَّلَ مَرَّةٍ ۖ وَهُوَ بِكُلِّ خَلْقٍ عَلِيمٌ","juz":23,"page":445,"hizb":45,"tr":{"20":"Say, \"He will give them life who produced them the first time; and He is, of all creation, Knowing.\"","85":"Say, ‘He who created them in the first place will give them life again: He has full knowledge of every act of creation."},"a":"Alafasy/mp3/036079.mp3"},{"k":"36:80","n":80,"t":"ٱلَّذِى جَعَلَ لَكُم مِّنَ ٱلشَّجَرِ ٱلْأَخْضَرِ نَارًا فَإِذَآ أَنتُم مِّنْهُ تُوقِدُونَ","juz":23,"page":445,"hizb":45,"tr":{"20":"[It is] He who made for you from the green tree, fire, and then from it you ignite.","85":"It is He who produces fire for you out of the green tree- lo and behold!- and from this you kindle fire."},"a":"Alafasy/mp3/036080.mp3"},{"k":"36:81","n":81,"t":"أَوَلَيْسَ ٱلَّذِى خَلَقَ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ بِقَـٰدِرٍ عَلَىٰٓ أَن يَخْلُقَ مِثْلَهُم ۚ بَلَىٰ وَهُوَ ٱلْخَلَّـٰقُ ٱلْعَلِيمُ","juz":23,"page":445,"hizb":45,"tr":{"20":"Is not He who created the heavens and the earth Able to create the likes of them? Yes, [it is so]; and He is the Knowing Creator.","85":"Is He who created the heavens and earth not able to create the likes of these people? Of course He is! He is the All Knowing Creator:"},"a":"Alafasy/mp3/036081.mp3"},{"k":"36:82","n":82,"t":"إِنَّمَآ أَمْرُهُۥٓ إِذَآ أَرَادَ شَيْـًٔا أَن يَقُولَ لَهُۥ كُن فَيَكُونُ","juz":23,"page":445,"hizb":45,"tr":{"20":"His command is only when He intends a thing that He says to it, \"Be,\" and it is.","85":"when He wills something to be, His way is to say, “Be”- and it is!"},"a":"Alafasy/mp3/036082.mp3"},{"k":"36:83","n":83,"t":"فَسُبْحَـٰنَ ٱلَّذِى بِيَدِهِۦ مَلَكُوتُ كُلِّ شَىْءٍ وَإِلَيْهِ تُرْجَعُونَ","juz":23,"page":445,"hizb":45,"tr":{"20":"So exalted is He in whose hand is the realm of all things, and to Him you will be returned.","85":"So glory be to Him in whose Hand lies control over all things. It is to Him that you will all be brought back.’"},"a":"Alafasy/mp3/036083.mp3"}]},"55":{"id":55,"name_arabic":"الرحمن","name_simple":"Ar-Rahman","verses_count":78,"revelation_place":"madinah","pages":[531,534],"bismillah_pre":true,"verses":[{"k":"55:1","n":1,"t":" ٱلرَّحْمَـٰنُ","juz":27,"page":531,"hizb":54,"tr":{"20":"The Most Merciful","85":"It is the Lord of Mercy"},"a":"Alafasy/mp3/055001.mp3"},{"k":"55:2","n":2,"t":"عَلَّمَ ٱلْقُرْءَانَ","juz":27,"page":531,"hizb":54,"tr":{"20":"Taught the Qur’ān,","85":"who taught the Quran."},"a":"Alafasy/mp3/055002.mp3"},{"k":"55:3","n":3,"t":"خَلَقَ ٱلْإِنسَـٰنَ","juz":27,"page":531,"hizb":54,"tr":{"20":"Created man,","85":"He created man"},"a":"Alafasy/mp3/055003.mp3"},{"k":"55:4","n":4,"t":"عَلَّمَهُ ٱلْبَيَانَ","juz":27,"page":531,"hizb":54,"tr":{"20":"[And] taught him eloquence.","85":"and taught him to communicate."},"a":"Alafasy/mp3/055004.mp3"},{"k":"55:5","n":5,"t":"ٱلشَّمْسُ وَٱلْقَمَرُ بِحُسْبَانٍ","juz":27,"page":531,"hizb":54,"tr":{"20":"The sun and the moon [move] by precise calculation,","85":"The sun and the moon follow their calculated courses;"},"a":"Alafasy/mp3/055005.mp3"},{"k":"55:6","n":6,"t":"وَٱلنَّجْمُ وَٱلشَّجَرُ يَسْجُدَانِ","juz":27,"page":531,"hizb":54,"tr":{"20":"And the stars and trees prostrate.<sup foot_note=197468>1</sup>","85":"the plants and the trees submit to His designs;"},"a":"Alafasy/mp3/055006.mp3"},{"k":"55:7","n":7,"t":"وَٱلسَّمَآءَ رَفَعَهَا وَوَضَعَ ٱلْمِيزَانَ","juz":27,"page":531,"hizb":54,"tr":{"20":"And the heaven He raised and imposed the balance","85":"He has raised up the sky. He has set the balance"},"a":"Alafasy/mp3/055007.mp3"},{"k":"55:8","n":8,"t":"أَلَّا تَطْغَوْا۟ فِى ٱلْمِيزَانِ","juz":27,"page":531,"hizb":54,"tr":{"20":"That you not transgress within the balance.","85":"so that you may not exceed in the balance:"},"a":"Alafasy/mp3/055008.mp3"},{"k":"55:9","n":9,"t":"وَأَقِيمُوا۟ ٱلْوَزْنَ بِٱلْقِسْطِ وَلَا تُخْسِرُوا۟ ٱلْمِيزَانَ","juz":27,"page":531,"hizb":54,"tr":{"20":"And establish weight in justice and do not make deficient the balance.","85":"weigh with justice and do not fall short in the balance."},"a":"Alafasy/mp3/055009.mp3"},{"k":"55:10","n":10,"t":"وَٱلْأَرْضَ وَضَعَهَا لِلْأَنَامِ","juz":27,"page":531,"hizb":54,"tr":{"20":"And the earth He laid [out] for the creatures.","85":"He set down the Earth for His creatures,"},"a":"Alafasy/mp3/055010.mp3"},{"k":"55:11","n":11,"t":"فِيهَا فَـٰكِهَةٌ وَٱلنَّخْلُ ذَاتُ ٱلْأَكْمَامِ","juz":27,"page":531,"hizb":54,"tr":{"20":"Therein is fruit and palm trees having sheaths [of dates]","85":"with its fruits, its palm trees with sheathed clusters,"},"a":"Alafasy/mp3/055011.mp3"},{"k":"55:12","n":12,"t":"وَٱلْحَبُّ ذُو ٱلْعَصْفِ وَٱلرَّيْحَانُ","juz":27,"page":531,"hizb":54,"tr":{"20":"And grain having husks and scented plants.","85":"its husked grain, its fragrant plants."},"a":"Alafasy/mp3/055012.mp3"},{"k":"55:13","n":13,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":531,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?<sup foot_note=197469>1</sup>","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055013.mp3"},{"k":"55:14","n":14,"t":"خَلَقَ ٱلْإِنسَـٰنَ مِن صَلْصَـٰلٍ كَٱلْفَخَّارِ","juz":27,"page":531,"hizb":54,"tr":{"20":"He created man from clay like [that of] pottery.","85":"He created mankind out of dried clay, like pottery,"},"a":"Alafasy/mp3/055014.mp3"},{"k":"55:15","n":15,"t":"وَخَلَقَ ٱلْجَآنَّ مِن مَّارِجٍ مِّن نَّارٍ","juz":27,"page":531,"hizb":54,"tr":{"20":"And He created the jinn from a smokeless flame of fire.","85":"the jinn out of smokeless fire."},"a":"Alafasy/mp3/055015.mp3"},{"k":"55:16","n":16,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":531,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055016.mp3"},{"k":"55:17","n":17,"t":"رَبُّ ٱلْمَشْرِقَيْنِ وَرَبُّ ٱلْمَغْرِبَيْنِ","juz":27,"page":532,"hizb":54,"tr":{"20":"[He is] Lord of the two sunrises and Lord of the two sunsets.<sup foot_note=197470>1</sup>","85":"He is Lord of the two risings and Lord of the two settings."},"a":"Alafasy/mp3/055017.mp3"},{"k":"55:18","n":18,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055018.mp3"},{"k":"55:19","n":19,"t":"مَرَجَ ٱلْبَحْرَيْنِ يَلْتَقِيَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"He released the two seas,<sup foot_note=197471>1</sup> meeting [one another];","85":"He released the two bodies of [fresh and salt] water. They meet,"},"a":"Alafasy/mp3/055019.mp3"},{"k":"55:20","n":20,"t":"بَيْنَهُمَا بَرْزَخٌ لَّا يَبْغِيَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"Between them is a barrier so neither of them transgresses.","85":"yet there is a barrier between them they do not cross."},"a":"Alafasy/mp3/055020.mp3"},{"k":"55:21","n":21,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055021.mp3"},{"k":"55:22","n":22,"t":"يَخْرُجُ مِنْهُمَا ٱللُّؤْلُؤُ وَٱلْمَرْجَانُ","juz":27,"page":532,"hizb":54,"tr":{"20":"From both of them emerge pearl and coral.","85":"Pearls come forth from them: large ones, and small, brilliant ones."},"a":"Alafasy/mp3/055022.mp3"},{"k":"55:23","n":23,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055023.mp3"},{"k":"55:24","n":24,"t":"وَلَهُ ٱلْجَوَارِ ٱلْمُنشَـَٔاتُ فِى ٱلْبَحْرِ كَٱلْأَعْلَـٰمِ","juz":27,"page":532,"hizb":54,"tr":{"20":"And to Him belong the ships [with sails] elevated in the sea like mountains.","85":"His are the moving ships that float, high as mountains, on the sea."},"a":"Alafasy/mp3/055024.mp3"},{"k":"55:25","n":25,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055025.mp3"},{"k":"55:26","n":26,"t":"كُلُّ مَنْ عَلَيْهَا فَانٍ","juz":27,"page":532,"hizb":54,"tr":{"20":"Everyone upon it [i.e., the earth] will perish,","85":"Everyone on earth perishes;"},"a":"Alafasy/mp3/055026.mp3"},{"k":"55:27","n":27,"t":"وَيَبْقَىٰ وَجْهُ رَبِّكَ ذُو ٱلْجَلَـٰلِ وَٱلْإِكْرَامِ","juz":27,"page":532,"hizb":54,"tr":{"20":"And there will remain the Face<sup foot_note=197472>1</sup> of your Lord, Owner of Majesty and Honor.","85":"all that remains is the Face of your Lord, full of majesty, bestowing honour."},"a":"Alafasy/mp3/055027.mp3"},{"k":"55:28","n":28,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055028.mp3"},{"k":"55:29","n":29,"t":"يَسْـَٔلُهُۥ مَن فِى ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضِ ۚ كُلَّ يَوْمٍ هُوَ فِى شَأْنٍ","juz":27,"page":532,"hizb":54,"tr":{"20":"Whoever is within the heavens and earth asks Him; every day He is in [i.e., bringing about] a matter.<sup foot_note=197473>1</sup>","85":"Everyone in heaven and earth entreats Him; every day He is at work."},"a":"Alafasy/mp3/055029.mp3"},{"k":"55:30","n":30,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055030.mp3"},{"k":"55:31","n":31,"t":"سَنَفْرُغُ لَكُمْ أَيُّهَ ٱلثَّقَلَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"We will attend to you, O prominent beings.<sup foot_note=197474>1</sup>","85":"We shall attend to you two huge armies [of jinn and mankind]."},"a":"Alafasy/mp3/055031.mp3"},{"k":"55:32","n":32,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055032.mp3"},{"k":"55:33","n":33,"t":"يَـٰمَعْشَرَ ٱلْجِنِّ وَٱلْإِنسِ إِنِ ٱسْتَطَعْتُمْ أَن تَنفُذُوا۟ مِنْ أَقْطَارِ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضِ فَٱنفُذُوا۟ ۚ لَا تَنفُذُونَ إِلَّا بِسُلْطَـٰنٍ","juz":27,"page":532,"hizb":54,"tr":{"20":"O company of jinn and mankind, if you are able to pass beyond the regions of the heavens and the earth, then pass. You will not pass except by authority [from Allāh].","85":"Jinn and mankind, if you can pass beyond the regions of heaven and earth, then do so: you will not pass without Our authority."},"a":"Alafasy/mp3/055033.mp3"},{"k":"55:34","n":34,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055034.mp3"},{"k":"55:35","n":35,"t":"يُرْسَلُ عَلَيْكُمَا شُوَاظٌ مِّن نَّارٍ وَنُحَاسٌ فَلَا تَنتَصِرَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"There will be sent upon you a flame of fire and smoke,<sup foot_note=197475>1</sup> and you will not defend yourselves.","85":"A flash of fire and smoke will be released upon you and no one will come to your aid."},"a":"Alafasy/mp3/055035.mp3"},{"k":"55:36","n":36,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055036.mp3"},{"k":"55:37","n":37,"t":"فَإِذَا ٱنشَقَّتِ ٱلسَّمَآءُ فَكَانَتْ وَرْدَةً كَٱلدِّهَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"And when the heaven is split open and becomes rose-colored like oil<sup foot_note=197476>1</sup> -","85":"When the sky is torn apart and turns crimson, like red hide."},"a":"Alafasy/mp3/055037.mp3"},{"k":"55:38","n":38,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny? -","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055038.mp3"},{"k":"55:39","n":39,"t":"فَيَوْمَئِذٍ لَّا يُسْـَٔلُ عَن ذَنۢبِهِۦٓ إِنسٌ وَلَا جَآنٌّ","juz":27,"page":532,"hizb":54,"tr":{"20":"Then on that Day none will be asked about his sin among men or jinn.<sup foot_note=197477>1</sup>","85":"On that Day neither mankind nor jinn will be asked about their sins."},"a":"Alafasy/mp3/055039.mp3"},{"k":"55:40","n":40,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":532,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055040.mp3"},{"k":"55:41","n":41,"t":"يُعْرَفُ ٱلْمُجْرِمُونَ بِسِيمَـٰهُمْ فَيُؤْخَذُ بِٱلنَّوَٰصِى وَٱلْأَقْدَامِ","juz":27,"page":533,"hizb":54,"tr":{"20":"The criminals will be known by their marks, and they will be seized by the forelocks and the feet.","85":"The guilty will be known by their mark and will be seized by their foreheads and their feet."},"a":"Alafasy/mp3/055041.mp3"},{"k":"55:42","n":42,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055042.mp3"},{"k":"55:43","n":43,"t":"هَـٰذِهِۦ جَهَنَّمُ ٱلَّتِى يُكَذِّبُ بِهَا ٱلْمُجْرِمُونَ","juz":27,"page":533,"hizb":54,"tr":{"20":"This is Hell, which the criminals deny.","85":"This is the Hell the guilty deny,"},"a":"Alafasy/mp3/055043.mp3"},{"k":"55:44","n":44,"t":"يَطُوفُونَ بَيْنَهَا وَبَيْنَ حَمِيمٍ ءَانٍ","juz":27,"page":533,"hizb":54,"tr":{"20":"They will circulate between it and scalding water, heated [to the utmost degree].","85":"but they will go round between its flames and scalding water."},"a":"Alafasy/mp3/055044.mp3"},{"k":"55:45","n":45,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055045.mp3"},{"k":"55:46","n":46,"t":"وَلِمَنْ خَافَ مَقَامَ رَبِّهِۦ جَنَّتَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"But for he who has feared the position of his Lord<sup foot_note=197478>1</sup> are two gardens -","85":"For those who fear [the time when they will] stand before their Lord there are two gardens."},"a":"Alafasy/mp3/055046.mp3"},{"k":"55:47","n":47,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny? -","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055047.mp3"},{"k":"55:48","n":48,"t":"ذَوَاتَآ أَفْنَانٍ","juz":27,"page":533,"hizb":54,"tr":{"20":"Having [spreading] branches.","85":"With shading branches."},"a":"Alafasy/mp3/055048.mp3"},{"k":"55:49","n":49,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055049.mp3"},{"k":"55:50","n":50,"t":"فِيهِمَا عَيْنَانِ تَجْرِيَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"In both of them are two springs, flowing.","85":"With a pair of flowing springs."},"a":"Alafasy/mp3/055050.mp3"},{"k":"55:51","n":51,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055051.mp3"},{"k":"55:52","n":52,"t":"فِيهِمَا مِن كُلِّ فَـٰكِهَةٍ زَوْجَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"In both of them are of every fruit, two kinds.","85":"With every kind of fruit in pairs."},"a":"Alafasy/mp3/055052.mp3"},{"k":"55:53","n":53,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055053.mp3"},{"k":"55:54","n":54,"t":"مُتَّكِـِٔينَ عَلَىٰ فُرُشٍۭ بَطَآئِنُهَا مِنْ إِسْتَبْرَقٍ ۚ وَجَنَى ٱلْجَنَّتَيْنِ دَانٍ","juz":27,"page":533,"hizb":54,"tr":{"20":"[They are] reclining on beds whose linings are of silk brocade, and the fruit of the two gardens is hanging low.","85":"They will sit on couches upholstered with brocade, the fruit of both gardens within easy reach."},"a":"Alafasy/mp3/055054.mp3"},{"k":"55:55","n":55,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055055.mp3"},{"k":"55:56","n":56,"t":"فِيهِنَّ قَـٰصِرَٰتُ ٱلطَّرْفِ لَمْ يَطْمِثْهُنَّ إِنسٌ قَبْلَهُمْ وَلَا جَآنٌّ","juz":27,"page":533,"hizb":54,"tr":{"20":"In them are women limiting [their] glances,<sup foot_note=197480>1</sup> untouched<sup foot_note=197479>2</sup> before them by man or jinnī -","85":"There will be maidens restraining their glances, untouched beforehand by man or jinn."},"a":"Alafasy/mp3/055056.mp3"},{"k":"55:57","n":57,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny? -","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055057.mp3"},{"k":"55:58","n":58,"t":"كَأَنَّهُنَّ ٱلْيَاقُوتُ وَٱلْمَرْجَانُ","juz":27,"page":533,"hizb":54,"tr":{"20":"As if they were rubies and coral.<sup foot_note=197481>1</sup>","85":"Like rubies and brilliant pearls."},"a":"Alafasy/mp3/055058.mp3"},{"k":"55:59","n":59,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055059.mp3"},{"k":"55:60","n":60,"t":"هَلْ جَزَآءُ ٱلْإِحْسَـٰنِ إِلَّا ٱلْإِحْسَـٰنُ","juz":27,"page":533,"hizb":54,"tr":{"20":"Is the reward for good [anything] but good?","85":"Shall the reward of good be anything but good?"},"a":"Alafasy/mp3/055060.mp3"},{"k":"55:61","n":61,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055061.mp3"},{"k":"55:62","n":62,"t":"وَمِن دُونِهِمَا جَنَّتَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"And below them both [in excellence] are two [other] gardens -","85":"There are two other gardens below these two."},"a":"Alafasy/mp3/055062.mp3"},{"k":"55:63","n":63,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny? -","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055063.mp3"},{"k":"55:64","n":64,"t":"مُدْهَآمَّتَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"Dark green [in color].","85":"Both of deepest green."},"a":"Alafasy/mp3/055064.mp3"},{"k":"55:65","n":65,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055065.mp3"},{"k":"55:66","n":66,"t":"فِيهِمَا عَيْنَانِ نَضَّاخَتَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"In both of them are two springs, spouting.","85":"With a pair of gushing springs."},"a":"Alafasy/mp3/055066.mp3"},{"k":"55:67","n":67,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":533,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055067.mp3"},{"k":"55:68","n":68,"t":"فِيهِمَا فَـٰكِهَةٌ وَنَخْلٌ وَرُمَّانٌ","juz":27,"page":534,"hizb":54,"tr":{"20":"In both of them are fruit and palm trees and pomegranates.","85":"With fruits- date palms and pomegranate trees."},"a":"Alafasy/mp3/055068.mp3"},{"k":"55:69","n":69,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":534,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055069.mp3"},{"k":"55:70","n":70,"t":"فِيهِنَّ خَيْرَٰتٌ حِسَانٌ","juz":27,"page":534,"hizb":54,"tr":{"20":"In them are good and beautiful women -","85":"There are good-natured, beautiful maidens."},"a":"Alafasy/mp3/055070.mp3"},{"k":"55:71","n":71,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":534,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny? -","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055071.mp3"},{"k":"55:72","n":72,"t":"حُورٌ مَّقْصُورَٰتٌ فِى ٱلْخِيَامِ","juz":27,"page":534,"hizb":54,"tr":{"20":"Fair ones reserved in pavilions -","85":"Dark-eyed, sheltered in pavilions."},"a":"Alafasy/mp3/055072.mp3"},{"k":"55:73","n":73,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":534,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny? -","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055073.mp3"},{"k":"55:74","n":74,"t":"لَمْ يَطْمِثْهُنَّ إِنسٌ قَبْلَهُمْ وَلَا جَآنٌّ","juz":27,"page":534,"hizb":54,"tr":{"20":"Untouched before them by man or jinnī -","85":"Untouched beforehand by man or jinn."},"a":"Alafasy/mp3/055074.mp3"},{"k":"55:75","n":75,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":534,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny? -","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055075.mp3"},{"k":"55:76","n":76,"t":"مُتَّكِـِٔينَ عَلَىٰ رَفْرَفٍ خُضْرٍ وَعَبْقَرِىٍّ حِسَانٍ","juz":27,"page":534,"hizb":54,"tr":{"20":"Reclining on green cushions and beautiful fine carpets.","85":"They will all sit on green cushions and fine carpets."},"a":"Alafasy/mp3/055076.mp3"},{"k":"55:77","n":77,"t":"فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ","juz":27,"page":534,"hizb":54,"tr":{"20":"So which of the favors of your Lord would you deny?","85":"Which, then, of your Lord’s blessings do you both deny?"},"a":"Alafasy/mp3/055077.mp3"},{"k":"55:78","n":78,"t":"تَبَـٰرَكَ ٱسْمُ رَبِّكَ ذِى ٱلْجَلَـٰلِ وَٱلْإِكْرَامِ","juz":27,"page":534,"hizb":54,"tr":{"20":"Blessed is the name of your Lord, Owner of Majesty and Honor.","85":"Blessed is the name of your Lord, full of majesty, bestowing honour."},"a":"Alafasy/mp3/055078.mp3"}]},"67":{"id":67,"name_arabic":"الملك","name_simple":"Al-Mulk","verses_count":30,"revelation_place":"makkah","pages":[562,564],"bismillah_pre":true,"verses":[{"k":"67:1","n":1,"t":" تَبَـٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ","juz":29,"page":562,"hizb":57,"tr":{"20":"Blessed is He in whose hand is dominion, and He is over all things competent -","85":"Exalted is He who holds all control in His hands; who has power over all things;"},"a":"Alafasy/mp3/067001.mp3"},{"k":"67:2","n":2,"t":"ٱلَّذِى خَلَقَ ٱلْمَوْتَ وَٱلْحَيَوٰةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ","juz":29,"page":562,"hizb":57,"tr":{"20":"[He] who created death and life to test you [as to] which of you is best in deed - and He is the Exalted in Might, the Forgiving -","85":"who created death and life to test you [people] and reveal which of you does best––He is the Mighty, the Forgiving;"},"a":"Alafasy/mp3/067002.mp3"},{"k":"67:3","n":3,"t":"ٱلَّذِى خَلَقَ سَبْعَ سَمَـٰوَٰتٍ طِبَاقًا ۖ مَّا تَرَىٰ فِى خَلْقِ ٱلرَّحْمَـٰنِ مِن تَفَـٰوُتٍ ۖ فَٱرْجِعِ ٱلْبَصَرَ هَلْ تَرَىٰ مِن فُطُورٍ","juz":29,"page":562,"hizb":57,"tr":{"20":"[And] who created seven heavens in layers.<sup foot_note=197575>1</sup> You do not see in the creation of the Most Merciful any inconsistency. So return [your] vision [to the sky]; do you see any breaks?","85":"who created the seven heavens, one above the other. You will not see any flaw in what the Lord of Mercy creates. Look again! Can you see any flaw?"},"a":"Alafasy/mp3/067003.mp3"},{"k":"67:4","n":4,"t":"ثُمَّ ٱرْجِعِ ٱلْبَصَرَ كَرَّتَيْنِ يَنقَلِبْ إِلَيْكَ ٱلْبَصَرُ خَاسِئًا وَهُوَ حَسِيرٌ","juz":29,"page":562,"hizb":57,"tr":{"20":"Then return [your] vision twice again.<sup foot_note=197576>1</sup> [Your] vision will return to you humbled while it is fatigued.","85":"Look again! And again! Your sight will turn back to you, weak and defeated."},"a":"Alafasy/mp3/067004.mp3"},{"k":"67:5","n":5,"t":"وَلَقَدْ زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِمَصَـٰبِيحَ وَجَعَلْنَـٰهَا رُجُومًا لِّلشَّيَـٰطِينِ ۖ وَأَعْتَدْنَا لَهُمْ عَذَابَ ٱلسَّعِيرِ","juz":29,"page":562,"hizb":57,"tr":{"20":"And We have certainly beautified the nearest heaven with lamps [i.e., stars] and have made [from] them what is thrown at the devils<sup foot_note=197577>1</sup> and have prepared for them the punishment of the Blaze.","85":"We have adorned the lowest heaven with lamps and made them [missiles] for stoning devils for whom We have also prepared the torment of a blazing fire."},"a":"Alafasy/mp3/067005.mp3"},{"k":"67:6","n":6,"t":"وَلِلَّذِينَ كَفَرُوا۟ بِرَبِّهِمْ عَذَابُ جَهَنَّمَ ۖ وَبِئْسَ ٱلْمَصِيرُ","juz":29,"page":562,"hizb":57,"tr":{"20":"And for those who disbelieved in their Lord is the punishment of Hell, and wretched is the destination.","85":"For those who defy their Lord We have prepared the torment of Hell: an evil destination."},"a":"Alafasy/mp3/067006.mp3"},{"k":"67:7","n":7,"t":"إِذَآ أُلْقُوا۟ فِيهَا سَمِعُوا۟ لَهَا شَهِيقًا وَهِىَ تَفُورُ","juz":29,"page":562,"hizb":57,"tr":{"20":"When they are thrown into it, they hear from it a [dreadful] inhaling while it boils up.","85":"They will hear it drawing in its breath when they are thrown in. It blazes forth,"},"a":"Alafasy/mp3/067007.mp3"},{"k":"67:8","n":8,"t":"تَكَادُ تَمَيَّزُ مِنَ ٱلْغَيْظِ ۖ كُلَّمَآ أُلْقِىَ فِيهَا فَوْجٌ سَأَلَهُمْ خَزَنَتُهَآ أَلَمْ يَأْتِكُمْ نَذِيرٌ","juz":29,"page":562,"hizb":57,"tr":{"20":"It almost bursts with rage. Every time a company is thrown into it, its keepers ask them, \"Did there not come to you a warner?\"","85":"almost bursting with rage. Its keepers will ask every group that is thrown in, ‘Did no one come to warn you?’"},"a":"Alafasy/mp3/067008.mp3"},{"k":"67:9","n":9,"t":"قَالُوا۟ بَلَىٰ قَدْ جَآءَنَا نَذِيرٌ فَكَذَّبْنَا وَقُلْنَا مَا نَزَّلَ ٱللَّهُ مِن شَىْءٍ إِنْ أَنتُمْ إِلَّا فِى ضَلَـٰلٍ كَبِيرٍ","juz":29,"page":562,"hizb":57,"tr":{"20":"They will say, \"Yes, a warner had come to us, but we denied and said, 'Allāh has not sent down anything. You are not but in great error.'\"","85":"They will reply, ‘Yes, a warner did come to us, but we did not believe him. We said, “God has revealed nothing: you are greatly misguided”.’"},"a":"Alafasy/mp3/067009.mp3"},{"k":"67:10","n":10,"t":"وَقَالُوا۟ لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ مَا كُنَّا فِىٓ أَصْحَـٰبِ ٱلسَّعِيرِ","juz":29,"page":562,"hizb":57,"tr":{"20":"And they will say, \"If only we had been listening or reasoning, we would not be among the companions of the Blaze.\"","85":"They will say, ‘If only we had listened, or reasoned, we would not be with the inhabitants of the blazing fire,’ and"},"a":"Alafasy/mp3/067010.mp3"},{"k":"67:11","n":11,"t":"فَٱعْتَرَفُوا۟ بِذَنۢبِهِمْ فَسُحْقًا لِّأَصْحَـٰبِ ٱلسَّعِيرِ","juz":29,"page":562,"hizb":57,"tr":{"20":"And they will admit their sin, so [it is] alienation<sup foot_note=197578>1</sup> for the companions of the Blaze.","85":"they will confess their sins. Away with the inhabitants of the blazing fire!"},"a":"Alafasy/mp3/067011.mp3"},{"k":"67:12","n":12,"t":"إِنَّ ٱلَّذِينَ يَخْشَوْنَ رَبَّهُم بِٱلْغَيْبِ لَهُم مَّغْفِرَةٌ وَأَجْرٌ كَبِيرٌ","juz":29,"page":562,"hizb":57,"tr":{"20":"Indeed, those who fear their Lord unseen will have forgiveness and great reward.","85":"But there is forgiveness and a great reward for those who fear their Lord though they cannot see Him."},"a":"Alafasy/mp3/067012.mp3"},{"k":"67:13","n":13,"t":"وَأَسِرُّوا۟ قَوْلَكُمْ أَوِ ٱجْهَرُوا۟ بِهِۦٓ ۖ إِنَّهُۥ عَلِيمٌۢ بِذَاتِ ٱلصُّدُورِ","juz":29,"page":563,"hizb":57,"tr":{"20":"And conceal your speech or publicize it; indeed, He is Knowing of that within the breasts.","85":"Whether you keep your words secret or state them openly, He knows the contents of every heart."},"a":"Alafasy/mp3/067013.mp3"},{"k":"67:14","n":14,"t":"أَلَا يَعْلَمُ مَنْ خَلَقَ وَهُوَ ٱللَّطِيفُ ٱلْخَبِيرُ","juz":29,"page":563,"hizb":57,"tr":{"20":"Does He who created not know,<sup foot_note=197579>1</sup> while He is the Subtle, the Aware?","85":"How could He who created not know His own creation, when He is the Most Subtle, the All Aware?"},"a":"Alafasy/mp3/067014.mp3"},{"k":"67:15","n":15,"t":"هُوَ ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ ذَلُولًا فَٱمْشُوا۟ فِى مَنَاكِبِهَا وَكُلُوا۟ مِن رِّزْقِهِۦ ۖ وَإِلَيْهِ ٱلنُّشُورُ","juz":29,"page":563,"hizb":57,"tr":{"20":"It is He who made the earth tame<sup foot_note=197580>1</sup> for you - so walk among its slopes and eat of His provision - and to Him is the resurrection.","85":"It is He who has made the earth manageable for you––travel its regions; eat His provision- and to Him you will be resurrected."},"a":"Alafasy/mp3/067015.mp3"},{"k":"67:16","n":16,"t":"ءَأَمِنتُم مَّن فِى ٱلسَّمَآءِ أَن يَخْسِفَ بِكُمُ ٱلْأَرْضَ فَإِذَا هِىَ تَمُورُ","juz":29,"page":563,"hizb":57,"tr":{"20":"Do you feel secure that He who is above<sup foot_note=197582>1</sup> would not cause the earth to swallow you and suddenly it would sway?<sup foot_note=197581>2</sup>","85":"Are you sure that He who is in Heaven will not make the earth swallow you up with a violent shudder?"},"a":"Alafasy/mp3/067016.mp3"},{"k":"67:17","n":17,"t":"أَمْ أَمِنتُم مَّن فِى ٱلسَّمَآءِ أَن يُرْسِلَ عَلَيْكُمْ حَاصِبًا ۖ فَسَتَعْلَمُونَ كَيْفَ نَذِيرِ","juz":29,"page":563,"hizb":57,"tr":{"20":"Or do you feel secure that He who is above would not send against you a storm of stones? Then you would know how [severe] was My warning.","85":"Are you sure that He who is in Heaven will not send a whirlwind to pelt you with stones? You will come to know what My warning means."},"a":"Alafasy/mp3/067017.mp3"},{"k":"67:18","n":18,"t":"وَلَقَدْ كَذَّبَ ٱلَّذِينَ مِن قَبْلِهِمْ فَكَيْفَ كَانَ نَكِيرِ","juz":29,"page":563,"hizb":57,"tr":{"20":"And already had those before them denied, and how [terrible] was My reproach.","85":"Those who went before them also disbelieved- how terrible was My condemnation!"},"a":"Alafasy/mp3/067018.mp3"},{"k":"67:19","n":19,"t":"أَوَلَمْ يَرَوْا۟ إِلَى ٱلطَّيْرِ فَوْقَهُمْ صَـٰٓفَّـٰتٍ وَيَقْبِضْنَ ۚ مَا يُمْسِكُهُنَّ إِلَّا ٱلرَّحْمَـٰنُ ۚ إِنَّهُۥ بِكُلِّ شَىْءٍۭ بَصِيرٌ","juz":29,"page":563,"hizb":57,"tr":{"20":"Do they not see the birds above them with wings outspread and [sometimes] folded in? None holds them [aloft] except the Most Merciful. Indeed He is, of all things, Seeing.","85":"Do they not see the birds above them spreading and closing their wings? It is only the Lord of Mercy who holds them up: He watches over everything."},"a":"Alafasy/mp3/067019.mp3"},{"k":"67:20","n":20,"t":"أَمَّنْ هَـٰذَا ٱلَّذِى هُوَ جُندٌ لَّكُمْ يَنصُرُكُم مِّن دُونِ ٱلرَّحْمَـٰنِ ۚ إِنِ ٱلْكَـٰفِرُونَ إِلَّا فِى غُرُورٍ","juz":29,"page":563,"hizb":57,"tr":{"20":"Or who is it that could be an army for you to aid you other than the Most Merciful? The disbelievers are not but in delusion.","85":"What force can help you if the Lord of Mercy does not? The disbelievers are truly deluded."},"a":"Alafasy/mp3/067020.mp3"},{"k":"67:21","n":21,"t":"أَمَّنْ هَـٰذَا ٱلَّذِى يَرْزُقُكُمْ إِنْ أَمْسَكَ رِزْقَهُۥ ۚ بَل لَّجُّوا۟ فِى عُتُوٍّ وَنُفُورٍ","juz":29,"page":563,"hizb":57,"tr":{"20":"Or who is it that could provide for you if He withheld His provision? But they have persisted in insolence and aversion.","85":"Who can provide for you if He withholds His provision? Yet they persist in their insolence and their avoidance of the Truth."},"a":"Alafasy/mp3/067021.mp3"},{"k":"67:22","n":22,"t":"أَفَمَن يَمْشِى مُكِبًّا عَلَىٰ وَجْهِهِۦٓ أَهْدَىٰٓ أَمَّن يَمْشِى سَوِيًّا عَلَىٰ صِرَٰطٍ مُّسْتَقِيمٍ","juz":29,"page":563,"hizb":57,"tr":{"20":"Then is one who walks fallen on his face better guided or one who walks erect on a straight path?","85":"Who is better guided: someone who falls on his face, or someone who walks steadily on a straight path?"},"a":"Alafasy/mp3/067022.mp3"},{"k":"67:23","n":23,"t":"قُلْ هُوَ ٱلَّذِىٓ أَنشَأَكُمْ وَجَعَلَ لَكُمُ ٱلسَّمْعَ وَٱلْأَبْصَـٰرَ وَٱلْأَفْـِٔدَةَ ۖ قَلِيلًا مَّا تَشْكُرُونَ","juz":29,"page":563,"hizb":57,"tr":{"20":"Say, \"It is He who has produced you and made for you hearing and vision and hearts [i.e., intellect]; little are you grateful.\"","85":"Say [Prophet], ‘It is He who brought you into being, He who endowed you with hearing, sight, and understanding- what small thanks you give!’"},"a":"Alafasy/mp3/067023.mp3"},{"k":"67:24","n":24,"t":"قُلْ هُوَ ٱلَّذِى ذَرَأَكُمْ فِى ٱلْأَرْضِ وَإِلَيْهِ تُحْشَرُونَ","juz":29,"page":563,"hizb":57,"tr":{"20":"Say, \"It is He who has multiplied you throughout the earth, and to Him you will be gathered.\"","85":"Say, ‘It is He who scattered you throughout the earth, He to whom you will be gathered.’"},"a":"Alafasy/mp3/067024.mp3"},{"k":"67:25","n":25,"t":"وَيَقُولُونَ مَتَىٰ هَـٰذَا ٱلْوَعْدُ إِن كُنتُمْ صَـٰدِقِينَ","juz":29,"page":563,"hizb":57,"tr":{"20":"And they say, \"When is this promise, if you should be truthful?\"","85":"They say, ‘If what you say is true, when will this promise be fulfilled?’"},"a":"Alafasy/mp3/067025.mp3"},{"k":"67:26","n":26,"t":"قُلْ إِنَّمَا ٱلْعِلْمُ عِندَ ٱللَّهِ وَإِنَّمَآ أَنَا۠ نَذِيرٌ مُّبِينٌ","juz":29,"page":563,"hizb":57,"tr":{"20":"Say, \"The knowledge is only with Allāh, and I am only a clear warner.\"","85":"Say, ‘God alone has knowledge of this: my only duty is to give clear warning.’"},"a":"Alafasy/mp3/067026.mp3"},{"k":"67:27","n":27,"t":"فَلَمَّا رَأَوْهُ زُلْفَةً سِيٓـَٔتْ وُجُوهُ ٱلَّذِينَ كَفَرُوا۟ وَقِيلَ هَـٰذَا ٱلَّذِى كُنتُم بِهِۦ تَدَّعُونَ","juz":29,"page":564,"hizb":57,"tr":{"20":"But when they see it<sup foot_note=197584>1</sup> approaching, the faces of those who disbelieve will be distressed, and it will be said, \"This is that for which you used to call.\"<sup foot_note=197583>2</sup>","85":"When they see it close at hand, the disbelievers’ faces will be gloomy, and it will be said, ‘This is what you were calling for.’"},"a":"Alafasy/mp3/067027.mp3"},{"k":"67:28","n":28,"t":"قُلْ أَرَءَيْتُمْ إِنْ أَهْلَكَنِىَ ٱللَّهُ وَمَن مَّعِىَ أَوْ رَحِمَنَا فَمَن يُجِيرُ ٱلْكَـٰفِرِينَ مِنْ عَذَابٍ أَلِيمٍ","juz":29,"page":564,"hizb":57,"tr":{"20":"Say, [O Muḥammad], \"Have you considered:<sup foot_note=197585>1</sup> whether Allāh should cause my death and those with me or have mercy upon us, who can protect the disbelievers from a painful punishment?\"","85":"Say, ‘Just think- regardless of whether God destroys me and my followers or has mercy on us- who will protect the disbelievers from an agonizing torment?’"},"a":"Alafasy/mp3/067028.mp3"},{"k":"67:29","n":29,"t":"قُلْ هُوَ ٱلرَّحْمَـٰنُ ءَامَنَّا بِهِۦ وَعَلَيْهِ تَوَكَّلْنَا ۖ فَسَتَعْلَمُونَ مَنْ هُوَ فِى ضَلَـٰلٍ مُّبِينٍ","juz":29,"page":564,"hizb":57,"tr":{"20":"Say, \"He is the Most Merciful; we have believed in Him, and upon Him we have relied. And you will [come to] know who it is that is in clear error.\"","85":"Say, ‘He is the Lord of Mercy; we believe in Him; we put our trust in Him. You will come to know in time who is in obvious error.’"},"a":"Alafasy/mp3/067029.mp3"},{"k":"67:30","n":30,"t":"قُلْ أَرَءَيْتُمْ إِنْ أَصْبَحَ مَآؤُكُمْ غَوْرًا فَمَن يَأْتِيكُم بِمَآءٍ مَّعِينٍۭ","juz":29,"page":564,"hizb":57,"tr":{"20":"Say, \"Have you considered: if your water was to become sunken [into the earth], then who could bring you flowing water?\"","85":"Say, ‘Just think: if all your water were to sink deep into the earth who could give you flowing water in its place?’"},"a":"Alafasy/mp3/067030.mp3"}]},"103":{"id":103,"name_arabic":"العصر","name_simple":"Al-'Asr","verses_count":3,"revelation_place":"makkah","pages":[601,601],"bismillah_pre":true,"verses":[{"k":"103:1","n":1,"t":" وَٱلْعَصْرِ","juz":30,"page":601,"hizb":60,"tr":{"20":"By time,<sup foot_note=197812>1</sup>","85":"By the declining day,"},"a":"Alafasy/mp3/103001.mp3"},{"k":"103:2","n":2,"t":"إِنَّ ٱلْإِنسَـٰنَ لَفِى خُسْرٍ","juz":30,"page":601,"hizb":60,"tr":{"20":"Indeed, mankind is in loss,","85":"man is [deep] in loss,"},"a":"Alafasy/mp3/103002.mp3"},{"k":"103:3","n":3,"t":"إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ","juz":30,"page":601,"hizb":60,"tr":{"20":"Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.","85":"except for those who believe, do good deeds, urge one another to the truth, and urge one another to steadfastness."},"a":"Alafasy/mp3/103003.mp3"}]},"108":{"id":108,"name_arabic":"الكوثر","name_simple":"Al-Kawthar","verses_count":3,"revelation_place":"makkah","pages":[602,602],"bismillah_pre":true,"verses":[{"k":"108:1","n":1,"t":" إِنَّآ أَعْطَيْنَـٰكَ ٱلْكَوْثَرَ","juz":30,"page":602,"hizb":60,"tr":{"20":"Indeed, We have granted you, [O Muḥammad], al-Kawthar.","85":"We have truly given abundance to you [Prophet]––"},"a":"Alafasy/mp3/108001.mp3"},{"k":"108:2","n":2,"t":"فَصَلِّ لِرَبِّكَ وَٱنْحَرْ","juz":30,"page":602,"hizb":60,"tr":{"20":"So pray to your Lord and offer sacrifice [to Him alone].","85":"so pray to your Lord and make your sacrifice to Him alone––"},"a":"Alafasy/mp3/108002.mp3"},{"k":"108:3","n":3,"t":"إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ","juz":30,"page":602,"hizb":60,"tr":{"20":"Indeed, your enemy is the one cut off.<sup foot_note=197824>1</sup>","85":"it is the one who hates you who has been cut off."},"a":"Alafasy/mp3/108003.mp3"}]},"112":{"id":112,"name_arabic":"الإخلاص","name_simple":"Al-Ikhlas","verses_count":4,"revelation_place":"makkah","pages":[604,604],"bismillah_pre":true,"verses":[{"k":"112:1","n":1,"t":" قُلْ هُوَ ٱللَّهُ أَحَدٌ","juz":30,"page":604,"hizb":60,"tr":{"20":"Say, \"He is Allāh, [who is] One,<sup foot_note=197829>1</sup>","85":"Say, ‘He is God the One,"},"a":"Alafasy/mp3/112001.mp3"},{"k":"112:2","n":2,"t":"ٱللَّهُ ٱلصَّمَدُ","juz":30,"page":604,"hizb":60,"tr":{"20":"Allāh, the Eternal Refuge.<sup foot_note=197830>1</sup>","85":"God the eternal."},"a":"Alafasy/mp3/112002.mp3"},{"k":"112:3","n":3,"t":"لَمْ يَلِدْ وَلَمْ يُولَدْ","juz":30,"page":604,"hizb":60,"tr":{"20":"He neither begets nor is born,","85":"He begot no one nor was He begotten."},"a":"Alafasy/mp3/112003.mp3"},{"k":"112:4","n":4,"t":"وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ","juz":30,"page":604,"hizb":60,"tr":{"20":"Nor is there to Him any equivalent.\"","85":"No one is comparable to Him.’"},"a":"Alafasy/mp3/112004.mp3"}]},"113":{"id":113,"name_arabic":"الفلق","name_simple":"Al-Falaq","verses_count":5,"revelation_place":"makkah","pages":[604,604],"bismillah_pre":true,"verses":[{"k":"113:1","n":1,"t":" قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ","juz":30,"page":604,"hizb":60,"tr":{"20":"Say, \"I seek refuge in the Lord of daybreak","85":"Say [Prophet], ‘I seek refuge with the Lord of daybreak"},"a":"Alafasy/mp3/113001.mp3"},{"k":"113:2","n":2,"t":"مِن شَرِّ مَا خَلَقَ","juz":30,"page":604,"hizb":60,"tr":{"20":"From the evil of that which He created","85":"against the harm in what He has created,"},"a":"Alafasy/mp3/113002.mp3"},{"k":"113:3","n":3,"t":"وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ","juz":30,"page":604,"hizb":60,"tr":{"20":"And from the evil of darkness when it settles","85":"the harm in the night when darkness gathers,"},"a":"Alafasy/mp3/113003.mp3"},{"k":"113:4","n":4,"t":"وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ","juz":30,"page":604,"hizb":60,"tr":{"20":"And from the evil of the blowers in knots<sup foot_note=197831>1</sup>","85":"the harm in witches when they blow on knots,"},"a":"Alafasy/mp3/113004.mp3"},{"k":"113:5","n":5,"t":"وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ","juz":30,"page":604,"hizb":60,"tr":{"20":"And from the evil of an envier when he envies.\"","85":"the harm in the envier when he envies.’"},"a":"Alafasy/mp3/113005.mp3"}]},"114":{"id":114,"name_arabic":"الناس","name_simple":"An-Nas","verses_count":6,"revelation_place":"makkah","pages":[604,604],"bismillah_pre":true,"verses":[{"k":"114:1","n":1,"t":" قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ","juz":30,"page":604,"hizb":60,"tr":{"20":"Say, \"I seek refuge in the Lord of mankind,","85":"Say, ‘I seek refuge with the Lord of people,"},"a":"Alafasy/mp3/114001.mp3"},{"k":"114:2","n":2,"t":"مَلِكِ ٱلنَّاسِ","juz":30,"page":604,"hizb":60,"tr":{"20":"The Sovereign of mankind,","85":"the Controller of people,"},"a":"Alafasy/mp3/114002.mp3"},{"k":"114:3","n":3,"t":"إِلَـٰهِ ٱلنَّاسِ","juz":30,"page":604,"hizb":60,"tr":{"20":"The God of mankind,","85":"the God of people,"},"a":"Alafasy/mp3/114003.mp3"},{"k":"114:4","n":4,"t":"مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ","juz":30,"page":604,"hizb":60,"tr":{"20":"From the evil of the retreating whisperer<sup foot_note=197832>1</sup> -","85":"against the harm of the slinking whisperer––"},"a":"Alafasy/mp3/114004.mp3"},{"k":"114:5","n":5,"t":"ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ","juz":30,"page":604,"hizb":60,"tr":{"20":"Who whispers [evil] into the breasts of mankind -","85":"who whispers into the hearts of people––"},"a":"Alafasy/mp3/114005.mp3"},{"k":"114:6","n":6,"t":"مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ","juz":30,"page":604,"hizb":60,"tr":{"20":"From among the jinn and mankind\".<sup foot_note=197833>1</sup>","85":"whether they be jinn or people.’"},"a":"Alafasy/mp3/114006.mp3"}]}}};
+(function(){
+'use strict';
+
+/* ---------- constants ---------- */
+var CFG_KEY='qf-demo-v1';
+var BASES={
+  production:{api:'https://apis.quran.foundation/content/api/v4',auth:'https://oauth2.quran.foundation'},
+  prelive:{api:'https://apis-prelive.quran.foundation/content/api/v4',auth:'https://prelive-oauth2.quran.foundation'}
+};
+var ENV_LABEL={production:'الإنتاج (production)',prelive:'ما قبل الإنتاج (prelive)'};
+var AYAH_RECITATION_ID=7;            /* مشاري راشد العفاسي، مرتّل */
+var FALLBACK_TRANSLATIONS=[{id:20,name:'Saheeh International'},{id:85,name:'M.A.S. Abdel Haleem'}];
+var SPEC_URL='https://api-docs.quran.foundation/openAPI/content/v4.json';
+
+var state={apiMode:'sample',env:'production',clientId:'',token:'',helper:null,
+  surah:1,translation:'20',chapter:null,verses:[],chapters:[],translations:null,
+  playingIndex:-1,seq:false};
+
+var cache=new Map();
+
+/* ---------- helpers ---------- */
+function $(s){return document.querySelector(s);}
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function sanitizeTr(h){
+  return String(h==null?'':h)
+    .replace(/<sup[^>]*>\s*(\d+)\s*<\/sup>/g,'\u0001$1\u0002')
+    .replace(/<[^>]*>/g,'')
+    .replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];})
+    .replace(/\u0001/g,'<sup>').replace(/\u0002/g,'</sup>');
+}
+function audioUrl(u){
+  if(!u) return '';
+  if(/^https?:\/\//i.test(u)) return u;
+  if(u.indexOf('//')===0) return 'https:'+u;
+  return 'https://verses.quran.foundation/'+u.replace(/^\/+/,'');
+}
+function AppError(message,status,detail){
+  var e=new Error(message); e.name='AppError'; e.status=status||0; e.detail=detail||''; return e;
+}
+function translationName(id){
+  var list=state.translations||FALLBACK_TRANSLATIONS;
+  for(var i=0;i<list.length;i++){ if(String(list[i].id)===String(id)) return list[i].name||('#'+id); }
+  return '#'+id;
+}
+function isFileMode(){ return location.protocol==='file:'; }
+
+/* ---------- config (no secrets are ever stored here) ---------- */
+function loadConfig(){
+  try{
+    var raw=localStorage.getItem(CFG_KEY); if(!raw) return;
+    var c=JSON.parse(raw)||{};
+    if(c.env&&BASES[c.env]) state.env=c.env;
+    if(c.translation) state.translation=String(c.translation);
+    if(c.surah) state.surah=+c.surah||1;
+    if(c.clientId) state.clientId=c.clientId;
+    if(c.token) state.token=c.token;
+  }catch(e){}
+}
+function saveConfig(){
+  try{
+    localStorage.setItem(CFG_KEY,JSON.stringify({env:state.env,translation:state.translation,
+      surah:state.surah,clientId:state.clientId,token:state.token}));
+  }catch(e){}
+}
+
+/* ---------- api ---------- */
+function apiGet(path){
+  var res;
+  if(state.apiMode==='proxy'){
+    var sep=path.indexOf('?')>=0?'&':'?';
+    res=fetch('/api'+path+sep+'env='+encodeURIComponent(state.env));
+  } else if(state.apiMode==='direct'){
+    res=fetch(BASES[state.env].api+path,{headers:{'x-auth-token':state.token,'x-client-id':state.clientId}});
+  } else {
+    return Promise.reject(AppError('الصفحة في وضع العيّنة ولا تتصل بالخدمة.'));
+  }
+  return res.catch(function(e){
+    throw AppError('تعذّر الوصول إلى الخدمة.',0,esc(String(e&&e.message||e)));
+  }).then(function(r){
+    return r.text().then(function(txt){
+      var body=null; try{body=JSON.parse(txt);}catch(e){body=null;}
+      if(!r.ok){
+        var msg=(body&&(body.message||body.error_description||body.error))||txt.slice(0,200)||('HTTP '+r.status);
+        var code=r.headers.get('x-qf-error-code')||'';
+        var hint='';
+        if(r.status===403) hint='غالبًا صلاحية ناقصة أو عدم تطابق البيئة: مفتاح prelive لا يعمل على production والعكس.';
+        if(r.status===400&&/invalid_scope/i.test(txt)) hint='طلب الصلاحية مرفوض: تطبيق Backend جديد يطلب content.quran.read بدل content.';
+        if(r.status===429) hint='تجاوزت حدّ الطلبات، انتظر ثم أعد المحاولة.';
+        throw AppError('ردّت الخدمة بـ HTTP '+r.status+'.',r.status,
+          esc(String(msg))+(code?' · '+esc(code):'')+(hint?' · '+esc(hint):''));
+      }
+      return body;
+    });
+  });
+}
+
+/* ---------- status ---------- */
+function setStatus(kind,msg,detail){
+  var el=$('#connStatus');
+  el.className='status show '+kind;
+  el.innerHTML='<b>'+esc(msg)+'</b>'+(detail?'<div class="detail">'+detail+'</div>':'');
+}
+function clearStatus(){ $('#connStatus').className='status'; }
+function setBadge(){
+  var b=$('#connBadge');
+  if(state.apiMode==='sample'){ b.textContent='وضع العيّنة المحلية'; b.className='conn-badge'; }
+  else if(state.apiMode==='direct'){ b.textContent='متصل بمفتاح مؤقت'; b.className='conn-badge live'; }
+  else { b.textContent='متصل عبر المساعد المحلي'; b.className='conn-badge live'; }
+}
+function renderConnLine(){
+  var box=$('#connLine');
+  if(state.apiMode==='proxy'){
+    var envs=(state.helper&&state.helper.envs)||[];
+    box.innerHTML='<p>المساعد المحلي يعمل على <code>127.0.0.1</code> ويحمل مفاتيحك هو؛ الصفحة تكلّم مسار <code>/api</code> على المساعد فقط، '+
+      'فلا يدخل <code>client_secret</code> إلى المتصفح إطلاقًا. المساعد يطلب المفتاح من Quran Foundation ويجدّده قبل انتهائه.</p>'+
+      '<p style="margin-top:6px;color:var(--muted);font-size:13px">البيئات المتاحة: '+
+      (envs.length?envs.map(function(e){return esc(ENV_LABEL[e]||e);}).join(' · '):'—')+
+      (state.helper&&state.helper.scopes?' · الصلاحيات المطلوبة: <span class="mono" dir="ltr">'+esc(state.helper.scopes)+'</span>':'')+'</p>';
+  } else if(state.apiMode==='direct'){
+    box.innerHTML='<p>تستخدم الآن مفتاح وصول مؤقتًا من الحقل المتقدم، وترسله الصفحة مباشرة إلى <code>'+esc(BASES[state.env].api)+'</code>. '+
+      'المفتاح يعيش ٣٦٠٠ ثانية ثم يلزمك غيره.</p>';
+  } else if(isFileMode()){
+    box.innerHTML='<p>هذه الصفحة مفتوحة كملف، فلا يوجد مساعد محلي تتصل به. لعرض المحتوى الحقيقي شغّل المساعد ثم افتح رابطه:</p>'+
+      '<pre class="mono" style="background:#f7f4ec;border:1px solid var(--line);border-radius:10px;padding:11px;overflow:auto;margin:8px 0;direction:ltr;text-align:left">node qf-demo.mjs --client-id YOUR_ID --client-secret YOUR_SECRET</pre>'+
+      '<p>ثم <code>http://127.0.0.1:8787</code>. وبلا مفاتيح، الصفحة تعمل بوضع العيّنة المضمّنة كما هي الآن.</p>';
+  } else if(!state.helper){
+    box.innerHTML='<p>هذه نسخة منشورة من الصفحة، تعمل بالعيّنة المضمّنة (٩ سور وترجمتان وتسجيلات صوتية). '+
+      'لتجربة المحتوى الحقيقي بمفاتيحك، نزّل <code>quran-demo.html</code> و<code>qf-demo.mjs</code> إلى مجلد واحد على جهازك وشغّل:</p>'+
+      '<pre class="mono" style="background:#f7f4ec;border:1px solid var(--line);border-radius:10px;padding:11px;overflow:auto;margin:8px 0;direction:ltr;text-align:left">node qf-demo.mjs --client-id YOUR_ID --client-secret YOUR_SECRET</pre>'+
+      '<p>ثم <code>http://127.0.0.1:8787</code>. المفاتيح تبقى على جهازك ولا تدخل المتصفح.</p>';
+  } else {
+    box.innerHTML='<p>المساعد يعمل لكنه لم يجد مفاتيح. أوقفه (Ctrl+C) وأعد تشغيله مع مفتاحيك:</p>'+
+      '<pre class="mono" style="background:#f7f4ec;border:1px solid var(--line);border-radius:10px;padding:11px;overflow:auto;margin:8px 0;direction:ltr;text-align:left">node qf-demo.mjs --client-id YOUR_ID --client-secret YOUR_SECRET</pre>'+
+      '<p>أو ضع <code>QF_CLIENT_ID</code> و<code>QF_CLIENT_SECRET</code> في ملف <code>qf-credentials.env</code> بجوار السكربت ثم شغّل <code>node qf-demo.mjs</code>. وحتى ذلك الحين، وضع العيّنة يعمل.</p>';
+  }
+  $('#rowEnv').classList.toggle('hidden',state.apiMode==='sample');
+}
+function fillEnvSelect(){
+  var sel=$('#env');
+  var envs=(state.apiMode==='proxy'&&state.helper&&state.helper.envs&&state.helper.envs.length)?state.helper.envs:['production','prelive'];
+  if(envs.indexOf(state.env)<0) state.env=envs[0];
+  sel.innerHTML=envs.map(function(e){return '<option value="'+e+'">'+esc(ENV_LABEL[e]||e)+'</option>';}).join('');
+  sel.value=state.env;
+}
+
+/* ---------- data ---------- */
+function fillSurahSelect(list,unavailable){
+  var sel=$('#surahSel'); var html='';
+  list.forEach(function(c){
+    var off=unavailable&&unavailable.indexOf(c.id)>=0;
+    html+='<option value="'+c.id+'">'+esc(c.id+'. سورة '+c.name_arabic)+(off?' (غير مضمّنة في العيّنة)':'')+'</option>';
+  });
+  sel.innerHTML=html;
+  if(!list.some(function(c){return String(c.id)===String(state.surah);})&&list.length) state.surah=list[0].id;
+  sel.value=String(state.surah);
+}
+function fillTranslationSelect(){
+  var list=(state.translations&&state.translations.length)?state.translations:FALLBACK_TRANSLATIONS;
+  var sel=$('#transSel'); var html='';
+  list.forEach(function(t){
+    var nm=(t.name||('#'+t.id))+(t.author_name&&t.author_name!==t.name?' — '+t.author_name:'');
+    html+='<option value="'+t.id+'">'+esc(nm)+'</option>';
+  });
+  sel.innerHTML=html;
+  if(!list.some(function(t){return String(t.id)===String(state.translation);})) state.translation=String(list[0].id);
+  sel.value=String(state.translation);
+}
+
+/* ---------- sample ---------- */
+function sampleCatalog(){ return SAMPLE.chapters||[]; }
+function sampleUnavailable(){
+  var have=Object.keys(SAMPLE.surahs).map(Number);
+  return sampleCatalog().map(function(c){return c.id;}).filter(function(id){return have.indexOf(id)<0;});
+}
+function renderSample(id){
+  var s=SAMPLE.surahs[id];
+  if(!s){
+    var nm=(sampleCatalog().filter(function(c){return c.id===id;})[0]||{}).name_arabic||'';
+    $('#readerHead').innerHTML='';
+    $('#ayahList').innerHTML='';
+    $('#readerMsg').innerHTML='<div class="empty">سورة '+esc(nm)+' غير مضمّنة في العيّنة.'+
+      '<br>شغّل المساعد المحلي بمفاتيحك لتقرأ السور الـ114 من الخدمة.</div>';
+    return;
+  }
+  $('#readerMsg').innerHTML='';
+  state.chapter=s;
+  state.verses=s.verses.map(function(v){
+    return {key:v.k,n:v.n,text:v.t,juz:v.juz,page:v.page,tr:v.tr[state.translation]||'',audio:v.a};
+  });
+  renderReader();
+}
+
+/* ---------- live ---------- */
+function fetchVerses(id,tid){
+  var all=[],page=1;
+  function step(){
+    var q='/verses/by_chapter/'+id+'?fields=text_uthmani&translations='+encodeURIComponent(tid)+
+      '&audio='+AYAH_RECITATION_ID+'&per_page=50&page='+page;
+    return apiGet(q).then(function(r){
+      all=all.concat(r.verses||[]);
+      var pag=r.pagination;
+      if(pag&&pag.next_page&&page<20){ page=pag.next_page; return step(); }
+      return all;
+    });
+  }
+  return step();
+}
+function normLive(v){
+  return {key:v.verse_key,n:v.verse_number,text:v.text_uthmani,juz:v.juz_number,page:v.page_number,
+    tr:(v.translations&&v.translations[0]&&v.translations[0].text)||'',
+    audio:(v.audio&&v.audio.url)||''};
+}
+function renderLive(id){
+  var tid=state.translation;
+  var key=state.apiMode+'|'+state.env+'|'+id+'|'+tid;
+  var hit=cache.get(key);
+  if(hit){ state.chapter=hit.chapter; state.verses=hit.verses.map(normLive); renderReader(); return Promise.resolve(); }
+  $('#ayahList').innerHTML='';
+  $('#readerHead').innerHTML='';
+  $('#readerMsg').innerHTML='<div class="empty">جارٍ تحميل السورة من الخدمة…</div>';
+  return apiGet('/chapters/'+id+'?language=ar').then(function(c){
+    return fetchVerses(id,tid).then(function(verses){
+      cache.set(key,{chapter:c.chapter,verses:verses});
+      state.chapter=c.chapter; state.verses=verses.map(normLive);
+      $('#readerMsg').innerHTML='';
+      renderReader();
+    });
+  }).catch(function(e){
+    $('#ayahList').innerHTML='';
+    $('#readerMsg').innerHTML='<div class="status show err" style="margin-top:12px"><b>'+esc(e.message)+'</b>'+
+      (e.detail?'<div class="detail">'+e.detail+'</div>':'')+'</div>';
+  });
+}
+
+/* ---------- reader ---------- */
+function renderReader(){
+  var ch=state.chapter||{}; var verses=state.verses||[];
+  var head='';
+  head+='<div class="surah-title"><h2>سورة '+esc(ch.name_arabic||('#'+state.surah))+'</h2>'+
+        (ch.name_simple?'<span class="sub">'+esc(ch.name_simple)+'</span>':'')+'</div>';
+  var chips=[];
+  if(ch.verses_count) chips.push('عدد الآيات <b>'+ar(ch.verses_count)+'</b>');
+  if(ch.revelation_place) chips.push(ch.revelation_place==='makkah'?'مكية':'مدنية');
+  if(ch.pages&&ch.pages.length===2) chips.push('الصفحات <b>'+ar(ch.pages[0])+(ch.pages[1]!==ch.pages[0]?'–'+ar(ch.pages[1]):'')+'</b>');
+  var juzs=verses.map(function(v){return v.juz;}).filter(function(x){return x;});
+  if(juzs.length){
+    var j1=juzs[0], j2=juzs[juzs.length-1];
+    chips.push('الجزء <b>'+ar(j1)+(j2!==j1?'–'+ar(j2):'')+'</b>');
+  }
+  if(ch.revelation_order) chips.push('ترتيب النزول <b>'+ar(ch.revelation_order)+'</b>');
+  chips.push('الترجمة <b>'+esc(translationName(state.translation))+'</b>');
+  chips.push('القارئ <b>مشاري العفاسي</b>');
+  head+='<div class="chips">'+chips.map(function(c){return '<span class="chip">'+c+'</span>';}).join('')+'</div>';
+  if(state.apiMode!=='sample'&&state.env==='prelive'){
+    head+='<div class="note">بيئة prelive للاختبار وتحتوي الفاتحة والبقرة فقط. للسور الـ114 استخدم بيئة الإنتاج.</div>';
+  }
+  $('#readerHead').innerHTML=head;
+
+  var html='';
+  if(ch.bismillah_pre&&state.surah!==1&&state.surah!==9){
+    html+='<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>';
+  }
+  verses.forEach(function(v,i){
+    var hasAudio=!!audioUrl(v.audio);
+    html+='<article class="ayah" id="ayah-'+i+'" data-i="'+i+'">'+
+      '<div class="side"><div class="num">'+ar(v.n)+'</div>'+
+      '<button class="play" type="button" data-play="'+i+'" title="تشغيل الآية"'+(hasAudio?'':' disabled')+'>'+
+      '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button></div>'+
+      '<div class="text">'+esc(v.text)+'</div>'+
+      '<div class="tr"><span class="trname">'+esc(translationName(state.translation))+'</span>'+
+        (v.tr?sanitizeTr(v.tr):'<span style="color:#918b7e">لا توجد ترجمة لهذه الآية في هذه الطبعة.</span>')+'</div>'+
+      '<div class="vmeta"><span>الآية '+esc(v.key)+'</span>'+
+        (v.juz?'<span>الجزء '+ar(v.juz)+'</span>':'')+
+        (v.page?'<span>الصفحة '+ar(v.page)+'</span>':'')+'</div>'+
+      '</article>';
+  });
+  $('#ayahList').innerHTML=html||'<div class="empty">لا توجد آيات لعرضها.</div>';
+  state.playingIndex=-1; state.seq=false; updatePlayer();
+}
+
+/* ---------- playback ---------- */
+var audioEl=$('#audioEl');
+function markPlaying(i){
+  Array.prototype.forEach.call(document.querySelectorAll('.ayah.playing'),function(el){el.classList.remove('playing');});
+  var el=document.getElementById('ayah-'+i);
+  if(el){ el.classList.add('playing'); if(el.scrollIntoView) el.scrollIntoView({block:'center',behavior:'smooth'}); }
+}
+function updatePlayer(){
+  var i=state.playingIndex;
+  var label='لا شيء قيد التشغيل';
+  if(i>=0&&state.verses[i]) label='الآية <b>'+esc(state.verses[i].key)+'</b>'+(state.seq?' · تشغيل متصل':'');
+  $('#nowPlaying').innerHTML=label;
+  $('#icoPlay').innerHTML=audioEl.paused?'<path d="M8 5v14l11-7z"/>':'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+  $('#btnPlayPause').disabled=!audioEl.getAttribute('src');
+}
+function playIndex(i,seq){
+  var v=state.verses[i]; if(!v) return;
+  var url=audioUrl(v.audio);
+  if(!url){ $('#nowPlaying').textContent='لا يوجد ملف صوتي لهذه الآية'; return; }
+  state.playingIndex=i; state.seq=!!seq;
+  audioEl.src=url;
+  var p=audioEl.play();
+  if(p&&p.catch) p.catch(function(e){ $('#nowPlaying').textContent='تعذّر التشغيل: '+e.message; });
+  markPlaying(i); updatePlayer();
+}
+audioEl.addEventListener('ended',function(){
+  if(state.seq&&state.playingIndex>=0&&state.playingIndex+1<state.verses.length){ playIndex(state.playingIndex+1,true); }
+  else { state.seq=false; updatePlayer(); }
+});
+audioEl.addEventListener('play',updatePlayer);
+audioEl.addEventListener('pause',updatePlayer);
+$('#btnPlayPause').addEventListener('click',function(){
+  if(!audioEl.getAttribute('src')){ if(state.verses.length) playIndex(0,false); return; }
+  if(audioEl.paused){ audioEl.play(); } else { audioEl.pause(); state.seq=false; }
+});
+$('#btnPlaySurah').addEventListener('click',function(){ if(state.verses.length) playIndex(0,true); });
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest?ev.target.closest('[data-play]'):null;
+  if(!t) return;
+  var i=+t.getAttribute('data-play');
+  if(state.playingIndex===i&&!audioEl.paused){ audioEl.pause(); state.seq=false; return; }
+  playIndex(i,false);
+});
+
+/* ---------- prose ---------- */
+function renderHowto(){
+  $('#howto').innerHTML=[
+    '<h3>١. أنشئ تطبيقًا وخُذ المفاتيح</h3>',
+    '<ol>',
+    '<li>افتح <a href="https://dev-console.quran.foundation/login" target="_blank" rel="noopener">dev-console.quran.foundation/login</a> وسجّل الدخول.</li>',
+    '<li>أنشئ تطبيقًا واختر نوعه <b>Backend/server app</b>؛ هذا النوع وحده يحصل على <code>client_secret</code> وصلاحية Client Credentials التي تحتاجها Content APIs.</li>',
+    '<li>تأخذ فورًا مفاتيح بيئة <b>prelive</b> (الاختبار: الفاتحة والبقرة فقط) و<b>الإنتاج</b> مع صلاحيات قراءة المحتوى الافتراضية التي تشمل السور الـ114 كاملة. الخطوات الرسمية: <a href="https://api-docs.quran.foundation/request-access/" target="_blank" rel="noopener">Start building</a>.</li>',
+    '</ol>',
+    '<h3>٢. أين تضع المفتاحين؟</h3>',
+    '<p>ليس في هذه الصفحة. الوثائق تمنع وضع <code>client_secret</code> في تطبيق متصفح، وتطلب أن يطلبه خادمك. لذلك يقرأه المساعد المحلي من أمر التشغيل:</p>',
+    '<pre class="mono" style="background:#f7f4ec;border:1px solid var(--line);border-radius:10px;padding:11px;overflow:auto;direction:ltr;text-align:left">node qf-demo.mjs --client-id YOUR_ID --client-secret YOUR_SECRET</pre>',
+    '<p>أو ضع <code>QF_CLIENT_ID</code> و<code>QF_CLIENT_SECRET</code> في ملف <code>qf-credentials.env</code> بجوار السكربت ثم <code>node qf-demo.mjs</code>. ',
+    'لمفاتيح prelive أضف <code>--prelive-id</code> و<code>--prelive-secret</code>.</p>',
+    '<h3>٣. لو رُفض طلبك أو احتجت صلاحية إضافية</h3>',
+    '<ul>',
+    '<li>الصلاحيات الإضافية (Search، Analytics، App State، User APIs) تحتاج طلبًا ومراجعة من فريق Quran Foundation، وتُتابع حالتها من Developer Console.</li>',
+    '<li>راجع <a href="https://api-docs.quran.foundation/docs/user_related_apis_versioned/scopes/" target="_blank" rel="noopener">جدول الصلاحيات</a>: تطبيق Backend جديد لا يملك <code>content</code> بل <code>content.quran.read</code> و<code>content.translations.read</code> و<code>content.audio.read</code>، وطلب <code>content</code> معه يعيد <code>invalid_scope</code> (المساعد يجرّب الاثنين تلقائيًا).</li>',
+    '<li>خطأ 403 مع مفتاح صحيح يعني صلاحية ناقصة أو عدم تطابق البيئة: مفتاح prelive لا يعمل على production والعكس.</li>',
+    '<li>لأسئلة التكامل والمراجعة، صفحة الوثائق الرئيسية تذكر التواصل مع فريق المطورين: <a href="https://api-docs.quran.foundation/" target="_blank" rel="noopener">api-docs.quran.foundation</a>.</li>',
+    '</ul>',
+    '<h3>٤. بديل بلا مساعد: مفتاح مؤقت بأمر واحد</h3>',
+    '<p>إن أردت تجربة سريعة بلا Node، اطلب مفتاحًا مؤقتًا من طرفيتك ثم الصقه في «الخيار المتقدم» أعلاه:</p>',
+    '<pre class="mono" style="background:#f7f4ec;border:1px solid var(--line);border-radius:10px;padding:11px;overflow:auto;direction:ltr;text-align:left">curl -s -u "$QF_CLIENT_ID:$QF_CLIENT_SECRET" -d grant_type=client_credentials --data-urlencode "scope=content.quran.read content.translations.read content.audio.read" https://oauth2.quran.foundation/oauth2/token</pre>',
+    '<p>انسخ <code>access_token</code> من الرد. يعيش ٣٦٠٠ ثانية. ولو رجع <code>invalid_scope</code> استخدم <code>scope=content</code>.</p>'
+  ].join('');
+}
+function renderTech(){
+  $('#techNotes').innerHTML=[
+    '<h3>المصادقة: OAuth2 وليست مفتاح API ثابت</h3>',
+    '<p>الخدمة تعمل بـ <b>OAuth2 Client Credentials</b>: تطلب <code>access_token</code> من <code>POST /oauth2/token</code> بمصادقة Basic (client_id:client_secret)، ثم ترسل مع كل طلب ترويستين معًا: <code>x-auth-token</code> و<code>x-client-id</code>. ',
+    'صفحة <a href="https://api-docs.quran.foundation/docs/content_apis_versioned/4.0.0/content-apis/" target="_blank" rel="noopener">Content APIs</a> تسمّي الترويسة «API Key»، لكن قيمتها هي مفتاح OAuth2 نفسه: الخدمة ترد على مفتاح غير صالح بـ «The access token is not a valid JWT». فلا يوجد مفتاح ثابت يُلصق وحده.</p>',
+    '<p>والوثائق تمنع وضع <code>client_secret</code> في المتصفح: «A browser or mobile app must not embed a Content API client_secret». لهذا المفتاح يعيش في المساعد المحلي، والصفحة تكلّم <code>/api</code> على المساعد فقط.</p>',
+    '<h3>CORS: هل تنادي الصفحة الخدمة مباشرة؟</h3>',
+    '<p><b>نعم للمحتوى، لا لنقطة المفتاح.</b> تحقّقت من ذلك عمليًا في ١٤ ديسمبر ٢٠٢٦:</p>',
+    '<ul>',
+    '<li><code>OPTIONS https://apis.quran.foundation/content/api/v4/chapters</code> يعيد <b>204</b> مع <code>access-control-allow-origin: *</code> و<code>access-control-allow-headers: *</code> و<code>allow-methods: GET, POST, …</code>، ونفس الشيء على مضيف prelive. أي أن المتصفح يستطيع إرسال الترويستين المخصصتين مباشرة.</li>',
+    '<li>ردود الأخطاء تحمل <code>access-control-allow-origin: *</code> أيضًا (تحقّقت من رد 401).</li>',
+    '<li><code>OPTIONS https://oauth2.quran.foundation/oauth2/token</code> يعيد 200 لكن <b>بلا</b> ترويسة <code>access-control-allow-origin</code>، فالمتصفح لا يستطيع طلب المفتاح بنفسه — ولهذا يوجد المساعد.</li>',
+    '</ul>',
+    '<h3>المسارات المستخدمة</h3>',
+    '<table><thead><tr><th>المسار</th><th>الغرض</th><th>المصدر</th></tr></thead><tbody>',
+    '<tr><td class="ltr">POST /oauth2/token</td><td>الحصول على المفتاح (Client Credentials)</td><td><a href="https://api-docs.quran.foundation/docs/quickstart/manual-authentication/" target="_blank" rel="noopener">manual-authentication</a></td></tr>',
+    '<tr><td class="ltr">GET /content/api/v4/chapters</td><td>فهرس السور (114)</td><td><a href="'+SPEC_URL+'" target="_blank" rel="noopener">openAPI v4</a></td></tr>',
+    '<tr><td class="ltr">GET /chapters/{id}</td><td>بيانات السورة: عدد الآيات، الصفحات، مكية/مدنية</td><td><a href="'+SPEC_URL+'" target="_blank" rel="noopener">openAPI v4</a></td></tr>',
+    '<tr><td class="ltr">GET /verses/by_chapter/{n}</td><td>الآيات مع <code>translations=</code> و<code>audio=</code> وجزء/صفحة لكل آية</td><td><a href="'+SPEC_URL+'" target="_blank" rel="noopener">openAPI v4</a></td></tr>',
+    '<tr><td class="ltr">GET /resources/translations</td><td>فهرس الترجمات المتاحة</td><td><a href="'+SPEC_URL+'" target="_blank" rel="noopener">openAPI v4</a></td></tr>',
+    '</tbody></table>',
+    '<h3>تفاصيل عملية</h3>',
+    '<ul>',
+    '<li><code>per_page</code> أقصاه 50 في <code>/verses/by_chapter</code>، فالسور الطويلة تُجلب على عدة صفحات (يس: صفحتان).</li>',
+    '<li>روابط الصوت قد تكون نسبية مثل <code>Alafasy/mp3/001001.mp3</code>، والوثيقة تقول أضف لها <code>https://verses.quran.foundation/</code>. اختبرت عدة ملفات (١:١، ٣٦:٨٣، ١١٤:٦) وتعمل.</li>',
+    '<li>بيئة prelive مخصّصة للاختبار وتحتوي الفاتحة والبقرة فقط.</li>',
+    '<li>«العيّنة» بيانات مضمّنة في الملف من محتوى Quran.com، تعمل بلا مفاتيح لتجربة الواجهة.</li>',
+    '<li>لم أختبر استجابة ناجحة بمفتاح حقيقي (لا أملك مفاتيحك)؛ مسار الاتصال مختبَر على مستوى الشبكة والترويسات وردود الأخطاء فقط.</li>',
+    '</ul>'
+  ].join('');
+}
+
+/* ---------- flow ---------- */
+function refreshSurahList(){
+  if(state.apiMode==='sample'){ fillSurahSelect(sampleCatalog(),sampleUnavailable()); return Promise.resolve(); }
+  var key='chapters|'+state.apiMode+'|'+state.env;
+  var hit=cache.get(key);
+  if(hit){ fillSurahSelect(hit,[]); return Promise.resolve(); }
+  return apiGet('/chapters?language=ar').then(function(r){
+    var list=(r.chapters||[]).map(function(c){
+      return {id:c.id,name_arabic:c.name_arabic,name_simple:c.name_simple,verses_count:c.verses_count,
+        revelation_place:c.revelation_place,pages:c.pages,revelation_order:c.revelation_order};
+    });
+    cache.set(key,list); state.chapters=list; fillSurahSelect(list,[]);
+  }).catch(function(e){
+    setStatus('err',e.message,e.detail);
+    state.apiMode='sample'; setBadge(); renderConnLine();
+    fillSurahSelect(sampleCatalog(),sampleUnavailable());
+  });
+}
+function openSurah(){
+  stopAll();
+  if(state.apiMode==='sample'){ renderSample(state.surah); return Promise.resolve(); }
+  return renderLive(state.surah);
+}
+function stopAll(){
+  try{ audioEl.pause(); }catch(e){}
+  audioEl.removeAttribute('src');
+  state.playingIndex=-1; state.seq=false; updatePlayer();
+}
+
+function probeHelper(){
+  return fetch('/api/status',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
+    .catch(function(){ return null; });
+}
+
+/* ---------- wiring ---------- */
+$('#env').addEventListener('change',function(){
+  state.env=this.value; saveConfig(); setBadge();
+  if(state.apiMode!=='sample'){ refreshSurahList().then(openSurah); }
+});
+$('#surahSel').addEventListener('change',function(){ state.surah=+this.value; saveConfig(); openSurah(); });
+$('#transSel').addEventListener('change',function(){ state.translation=this.value; saveConfig(); openSurah(); });
+$('#btnDirect').addEventListener('click',function(){
+  var id=$('#clientIdToken').value.trim(), tk=$('#accessToken').value.trim();
+  if(!id||!tk){ setStatus('err','أدخل Client ID والمفتاح معًا: الخدمة تطلب الترويستين.'); return; }
+  state.clientId=id; state.token=tk; state.apiMode='direct';
+  cache.clear(); saveConfig(); setBadge(); renderConnLine();
+  setStatus('info','جارٍ الاختبار بالمفتاح المؤقت…');
+  apiGet('/chapters?language=ar').then(function(r){
+    setStatus('ok','المفتاح يعمل — '+ar((r.chapters||[]).length)+' سورة.');
+    return apiGet('/resources/translations?language=en').then(function(tr){
+      if(tr&&tr.translations&&tr.translations.length) state.translations=tr.translations;
+    }).catch(function(){});
+  }).then(function(){
+    fillTranslationSelect(); return refreshSurahList();
+  }).then(openSurah).catch(function(e){ setStatus('err',e.message,e.detail); });
+});
+$('#btnDirectClear').addEventListener('click',function(){
+  state.token=''; state.apiMode=state.helper?'proxy':'sample'; saveConfig(); setBadge(); renderConnLine();
+  clearStatus(); refreshSurahList().then(openSurah);
+});
+
+/* ---------- boot ---------- */
+loadConfig();
+renderHowto(); renderTech(); updatePlayer();
+$('#connBadge').textContent='جارٍ فحص المساعد…';
+
+probeHelper().then(function(h){
+  state.helper=h;
+  if(h&&h.ok){
+    if(h.envs&&h.envs.length){ state.apiMode='proxy'; }
+    else { state.apiMode='sample'; }
+    if(h.defaultEnv&&BASES[h.defaultEnv]&&h.envs.indexOf(state.env)<0) state.env=h.defaultEnv;
+  } else if(state.token&&state.clientId){
+    state.apiMode='direct';
+  } else {
+    state.apiMode='sample';
+  }
+  setBadge(); fillEnvSelect(); renderConnLine();
+  if(state.apiMode==='proxy'){
+    setStatus('ok','متصل عبر المساعد المحلي.',
+      h.envs.indexOf(state.env)>=0?('البيئة: '+esc(ENV_LABEL[state.env])):'');
+    apiGet('/resources/translations?language=en').then(function(tr){
+      if(tr&&tr.translations&&tr.translations.length) state.translations=tr.translations;
+    }).catch(function(){}).then(function(){
+      fillTranslationSelect(); return refreshSurahList();
+    }).then(openSurah);
+  } else {
+    fillTranslationSelect();
+    refreshSurahList().then(openSurah);
+    if(state.apiMode==='direct') setStatus('info','مفتاح مؤقت محفوظ من جلسة سابقة. جرّبه أو الصق مفتاحًا جديدًا من الخيار المتقدم.');
+  }
+});
+})();
+
+</script>
+</body>
+</html>
